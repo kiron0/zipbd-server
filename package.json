@@ -16,21 +16,21 @@
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/ejs": "^3.1.5",
-    "@types/express": "^5.0.3",
-    "@types/node": "^24.2.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
-    "prettier": "^3.6.2",
+    "prettier": "^3.10.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^5.9.2"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.1",
-    "ejs": "^3.1.10",
-    "express": "^5.1.0",
-    "express-rate-limit": "^8.0.1",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
     "http-status": "^2.1.0",
-    "swagger-jsdoc": "^6.2.8"
+    "swagger-jsdoc": "^6.3.0"
   }
 }
