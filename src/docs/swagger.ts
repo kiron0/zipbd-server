@@ -427,6 +427,9 @@ export function mountSwagger(app: Application): void {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ZipBD — API Docs</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -474,7 +477,7 @@ export function mountSwagger(app: Application): void {
         font-weight: 600;
         letter-spacing: -0.01em;
       }
-      .zipbd-brand svg { color: var(--postal); }
+      .zipbd-brand-icon { width: 24px; height: 24px; display: block; flex-shrink: 0; }
       .zipbd-nav {
         display: flex;
         align-items: center;
@@ -516,10 +519,7 @@ export function mountSwagger(app: Application): void {
     <header class="zipbd-bar">
       <div class="zipbd-bar-inner">
         <a href="/" class="zipbd-brand">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <rect x="2" y="3.5" width="16" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5" />
-            <path d="M2.5 5.5L10 10.5L17.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <img src="/icon.png" alt="ZipBD" width="24" height="24" class="zipbd-brand-icon" />
           <span>ZipBD</span>
         </a>
         <nav class="zipbd-nav" aria-label="Documentation navigation">

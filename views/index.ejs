@@ -24,7 +24,9 @@
       property="og:description"
       content="Free public REST API for Bangladesh postal codes covering all 64 districts, cities, and verified four-digit post office codes."
     />
-    <meta property="og:image" content="https://kiron.dev/android-chrome-512x512.png" />
+    <meta property="og:image" content="https://zipbd-server.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="ZipBD" />
     <meta property="og:locale" content="en_US" />
 
@@ -34,16 +36,17 @@
       name="twitter:description"
       content="Free public REST API for Bangladesh postal codes covering all 64 districts, cities, and post offices."
     />
-    <meta name="twitter:image" content="https://kiron.dev/android-chrome-512x512.png" />
+    <meta name="twitter:image" content="https://zipbd-server.vercel.app/og.png" />
     <meta name="twitter:creator" content="@kiron0" />
 
     <meta name="theme-color" content="#0f6b4a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="canonical" href="https://zipbd-server.vercel.app/" />
 
-    <link rel="icon" type="image/png" sizes="32x32" href="https://kiron.dev/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="https://kiron.dev/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="https://kiron.dev/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -176,8 +179,11 @@
         letter-spacing: -0.01em;
       }
 
-      .brand svg {
-        color: var(--postal);
+      .brand-icon {
+        width: 24px;
+        height: 24px;
+        display: block;
+        flex-shrink: 0;
       }
 
       .nav-list {
@@ -194,9 +200,13 @@
         align-items: center;
         height: 32px;
         padding: 0 12px;
+        border: 0;
+        background: transparent;
         border-radius: 6px;
+        font-family: inherit;
         font-size: 14px;
         color: var(--text-secondary);
+        cursor: pointer;
         transition: color 150ms var(--ease), background-color 150ms var(--ease);
       }
 
@@ -376,6 +386,7 @@
       .section {
         padding: 56px 0;
         border-top: 1px solid var(--border);
+        scroll-margin-top: 64px;
       }
 
       .section-head {
@@ -640,18 +651,15 @@
     <header class="site-header">
       <div class="container header-inner">
         <a href="/" class="brand">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <rect x="2" y="3.5" width="16" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5" />
-            <path d="M2.5 5.5L10 10.5L17.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <img src="/icon.png" alt="ZipBD" width="24" height="24" class="brand-icon" />
           <span>ZipBD</span>
         </a>
 
         <nav aria-label="Main navigation">
           <ul class="nav-list">
-            <li class="nav-hide-sm"><a href="#overview" class="nav-link">Overview</a></li>
-            <li class="nav-hide-sm"><a href="#endpoints" class="nav-link">Endpoints</a></li>
-            <li class="nav-hide-sm"><a href="#districts" class="nav-link">Districts</a></li>
+            <li class="nav-hide-sm"><button type="button" class="nav-link" data-scroll-to="overview">Overview</button></li>
+            <li class="nav-hide-sm"><button type="button" class="nav-link" data-scroll-to="endpoints">Endpoints</button></li>
+            <li class="nav-hide-sm"><button type="button" class="nav-link" data-scroll-to="districts">Districts</button></li>
             <li><a href="/download" class="nav-link">Download</a></li>
             <li><a href="/docs" class="btn btn-primary btn-sm">API docs</a></li>
           </ul>
@@ -901,7 +909,10 @@
       <div class="container">
         <div class="footer-grid">
           <div style="max-width: 420px;">
-            <div class="brand">ZipBD</div>
+            <div class="brand">
+              <img src="/icon.png" alt="" width="20" height="20" class="brand-icon" style="width: 20px; height: 20px;" />
+              <span>ZipBD</span>
+            </div>
             <p class="section-desc">
               Public REST API and exportable gazetteer for Bangladesh postal codes, maintained from official Directorate of Posts records.
             </p>
@@ -926,5 +937,39 @@
     <% if (enableAnalytics) { %>
     <script defer src="/_vercel/insights/script.js"></script>
     <% } %>
+    <script>
+      (function () {
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var behavior = reduced ? "auto" : "smooth";
+
+        document.querySelectorAll("[data-scroll-to]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-scroll-to");
+            if (id === "top") {
+              window.scrollTo({ top: 0, behavior: behavior });
+            } else if (id) {
+              var el = document.getElementById(id);
+              if (el) el.scrollIntoView({ behavior: behavior, block: "start" });
+            }
+            if (window.location.hash) {
+              window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            }
+          });
+        });
+
+        var brand = document.querySelector(".site-header .brand");
+        if (brand) {
+          brand.addEventListener("click", function (e) {
+            if (window.location.pathname === "/") {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: behavior });
+              if (window.location.hash) {
+                window.history.replaceState(null, "", window.location.pathname + window.location.search);
+              }
+            }
+          });
+        }
+      })();
+    </script>
   </body>
 </html>
