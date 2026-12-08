@@ -6,6 +6,8 @@
     "start": "node ./dist/index.js",
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "format": "prettier --ignore-path .gitignore --write \"**/*.+(js|ts|json)\"",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
     "upgrade": "bunx --bun ncu -u && bun install",
     "build": "rm -rf dist && tsc",
     "push": "git add . && git commit -m \"update\" && git push",
@@ -22,7 +24,8 @@
     "@types/swagger-ui-express": "^4.1.8",
     "prettier": "^3.10.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "cors": "^2.8.6",
