@@ -1,11 +1,14 @@
 import type { Application, Request, Response } from "express";
 import swaggerJsdoc, { type Options } from "swagger-jsdoc";
+import { getDatasetMetadata } from "../app/modules/services/postal.service";
 
 const CSS_URL = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css";
 const JS_BUNDLE_URL =
   "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js";
 const JS_STANDALONE_URL =
   "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-standalone-preset.js";
+
+const metadata = getDatasetMetadata();
 
 const swaggerDefinition = {
   openapi: "3.0.0",
@@ -21,19 +24,29 @@ const swaggerDefinition = {
   ],
   components: {
     schemas: {
+      PostOfficeInfo: {
+        title: "PostOfficeInfo",
+        description: "Post office name and 4-digit postal code",
+        type: "object",
+        properties: {
+          postOffice: { type: "string", example: "Banani TSO" },
+          postalCode: { type: "string", example: "1213" },
+        },
+        required: ["postOffice", "postalCode"],
+      },
       PostalEntry: {
         title: "PostalEntry",
         description: "Represents a single post office entry within a city",
         type: "object",
         properties: {
-          city: { type: "string", example: "Dhaka" },
-          postOffice: { type: "string", example: "Banani" },
+          city: { type: "string", example: "Gulshan" },
+          postOffice: { type: "string", example: "Banani TSO" },
           postalCode: { type: "string", example: "1213" },
         },
         required: ["city", "postOffice", "postalCode"],
         example: {
-          city: "Dhaka City",
-          postOffice: "Banani",
+          city: "Gulshan",
+          postOffice: "Banani TSO",
           postalCode: "1213",
         },
       },
@@ -65,7 +78,7 @@ const swaggerDefinition = {
               data: {
                 type: "array",
                 items: { type: "string" },
-                example: ["Banani", "Gulshan"],
+                example: ["Dhaka Sadar", "Gulshan"],
               },
             },
           },
@@ -114,7 +127,7 @@ const swaggerDefinition = {
                               postOffices: {
                                 type: "array",
                                 items: {
-                                  $ref: "#/components/schemas/PostalEntry",
+                                  $ref: "#/components/schemas/PostOfficeInfo",
                                 },
                               },
                             },
@@ -132,34 +145,26 @@ const swaggerDefinition = {
       },
       DownloadJsonResponse: {
         title: "DownloadJsonResponse",
-        description: "Response returned when format=json is used for downloads",
-        allOf: [
-          { $ref: "#/components/schemas/ApiResponse" },
-          {
-            type: "object",
-            properties: {
-              data: {
-                type: "object",
-                properties: {
-                  total: { type: "integer" },
-                  timestamp: { type: "string" },
-                  data: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        district: { type: "string" },
-                        city: { type: "string" },
-                        postOffice: { type: "string" },
-                        postalCode: { type: "string" },
-                      },
-                    },
-                  },
-                },
+        description:
+          "JSON payload returned when format=json is used for downloads",
+        type: "object",
+        properties: {
+          total: { type: "integer", example: metadata.totalPostOffices },
+          timestamp: { type: "string", format: "date-time" },
+          data: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                district: { type: "string", example: "Dhaka" },
+                city: { type: "string", example: "Gulshan" },
+                postOffice: { type: "string", example: "Banani TSO" },
+                postalCode: { type: "string", example: "1213" },
               },
             },
           },
-        ],
+        },
+        required: ["total", "timestamp", "data"],
       },
       ApiResponse: {
         title: "ApiResponse",
@@ -187,15 +192,14 @@ const swaggerDefinition = {
           "Aggregated statistics about the dataset returned by some endpoints",
         type: "object",
         properties: {
-          totalDistricts: { type: "integer", example: 64 },
-          totalCities: { type: "integer", example: 490 },
-          totalPostOffices: { type: "integer", example: 1360 },
+          totalDistricts: { type: "integer", example: metadata.totalDistricts },
+          totalCities: { type: "integer", example: metadata.totalCities },
+          totalPostOffices: {
+            type: "integer",
+            example: metadata.totalPostOffices,
+          },
         },
-        example: {
-          totalDistricts: 64,
-          totalCities: 490,
-          totalPostOffices: 1360,
-        },
+        example: metadata,
       },
     },
   },
@@ -210,6 +214,14 @@ const swaggerDefinition = {
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/DistrictListResponse" },
+              },
+            },
+          },
+          429: {
+            description: "Too Many Requests",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
               },
             },
           },
@@ -234,6 +246,22 @@ const swaggerDefinition = {
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/CityListResponse" },
+              },
+            },
+          },
+          404: {
+            description: "District not found (may include suggestions)",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
+              },
+            },
+          },
+          429: {
+            description: "Too Many Requests",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
               },
             },
           },
@@ -267,6 +295,22 @@ const swaggerDefinition = {
               },
             },
           },
+          404: {
+            description: "District or city not found (may include suggestions)",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
+              },
+            },
+          },
+          429: {
+            description: "Too Many Requests",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
+              },
+            },
+          },
         },
       },
     },
@@ -280,6 +324,14 @@ const swaggerDefinition = {
             content: {
               "application/json": {
                 schema: { $ref: "#/components/schemas/AllDataResponse" },
+              },
+            },
+          },
+          429: {
+            description: "Too Many Requests",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
               },
             },
           },
@@ -311,6 +363,7 @@ const swaggerDefinition = {
           {
             name: "city",
             in: "query",
+            description: "Optional city filter (requires district)",
             required: false,
             schema: { type: "string" },
           },
@@ -327,6 +380,30 @@ const swaggerDefinition = {
               "text/plain": { schema: { type: "string" } },
             },
           },
+          400: {
+            description: "Invalid query parameters",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
+              },
+            },
+          },
+          404: {
+            description: "District or city not found",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
+              },
+            },
+          },
+          429: {
+            description: "Too Many Requests",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
+              },
+            },
+          },
         },
       },
     },
@@ -337,53 +414,124 @@ const options: Options = { definition: swaggerDefinition, apis: [] };
 export const swaggerSpec = swaggerJsdoc(options);
 
 export function mountSwagger(app: Application): void {
-  app.get("/swagger-custom.js", (_req: Request, res: Response) => {
-    const script = `
-      (function () {
-        function linkTitle() {
-          var titleEl = document.querySelector('.swagger-ui .info .title');
-          if (!titleEl) return;
-          if (titleEl.getAttribute('data-home-linked') === 'true') return;
-          titleEl.setAttribute('data-home-linked', 'true');
-          titleEl.style.cursor = 'pointer';
-          titleEl.addEventListener('click', function () { window.location.href = '/'; });
-        }
-        var observer = new MutationObserver(function () { linkTitle(); });
-        observer.observe(document.body, { childList: true, subtree: true });
-        linkTitle();
-      })();
-    `;
-    res.type("application/javascript").send(script);
-  });
-  app.get("/docs.json", async (_req: Request, res: Response) => {
+  app.get("/docs.json", (_req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "public, max-age=3600");
     res.setHeader("Content-Type", "application/json");
     res.send(swaggerSpec);
   });
 
   app.get("/docs", (_req: Request, res: Response) => {
     const html = `<!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>ZipBD API Docs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZipBD — API Docs</title>
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="${CSS_URL}" />
     <style>
+      :root {
+        --bg: #f7f4ee;
+        --surface: #fdfbf7;
+        --raised: #efe9df;
+        --text: #1f1b16;
+        --text-secondary: #5e554a;
+        --postal: #0f6b4a;
+        --border: rgba(31, 27, 22, 0.1);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+      }
+      .zipbd-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(247, 244, 238, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .zipbd-bar-inner {
+        max-width: 1460px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .zipbd-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .zipbd-brand-icon { width: 24px; height: 24px; display: block; flex-shrink: 0; }
+      .zipbd-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .zipbd-nav a {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 6px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .zipbd-nav a:hover {
+        color: var(--text);
+        background: var(--raised);
+      }
       .topbar { display: none; }
-      .swagger-ui .info .title small { background: #059669; }
-      .swagger-ui .model-box { border-radius: 8px; }
-      .swagger-ui .opblock-tag { font-size: 1.1rem; }
+      .swagger-ui { font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif; color: var(--text); }
+      .swagger-ui .wrapper { padding: 0 24px; }
+      .swagger-ui .info { margin: 32px 0 24px; }
+      .swagger-ui .info .title { font-family: "Instrument Sans", sans-serif; font-weight: 500; color: var(--text); }
+      .swagger-ui .info .title small { background: var(--postal); border-radius: 6px; font-family: "IBM Plex Mono", monospace; }
+      .swagger-ui .opblock-tag { font-family: "Instrument Sans", sans-serif; font-weight: 500; font-size: 1.05rem; border-bottom-color: var(--border); }
+      .swagger-ui .opblock.opblock-get { background: var(--surface); border-color: var(--border); border-radius: 10px; box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04); }
+      .swagger-ui .opblock.opblock-get .opblock-summary-method { background: var(--postal); border-radius: 6px; font-family: "IBM Plex Mono", monospace; font-weight: 500; }
+      .swagger-ui .opblock.opblock-get .opblock-summary { border-color: var(--border); }
+      .swagger-ui .opblock .opblock-summary-path { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--text); }
+      .swagger-ui .btn { border-radius: 6px; box-shadow: none; }
+      .swagger-ui .btn.execute { background: var(--postal); border-color: var(--postal); }
       .swagger-ui section.models, .swagger-ui .models { display: none !important; }
-      .swagger-ui .info a.link { display: none !important; }
-      .swagger-ui .info .base-url { display: none !important; }
-      .swagger-ui .info .url { display: none !important; }
-      body { margin: 0; }
+      .swagger-ui .info a.link, .swagger-ui .info .base-url, .swagger-ui .info .url { display: none !important; }
     </style>
   </head>
   <body>
+    <header class="zipbd-bar">
+      <div class="zipbd-bar-inner">
+        <a href="/" class="zipbd-brand">
+          <img src="/icon.png?v=2" alt="ZipBD" width="24" height="24" class="zipbd-brand-icon" />
+          <span>ZipBD</span>
+        </a>
+        <nav class="zipbd-nav" aria-label="Documentation navigation">
+          <a href="/">Overview</a>
+          <a href="/download">Download</a>
+          <a href="/docs.json">OpenAPI JSON</a>
+        </nav>
+      </div>
+    </header>
     <div id="swagger-ui"></div>
     <script src="${JS_BUNDLE_URL}"></script>
     <script src="${JS_STANDALONE_URL}"></script>
-    <script src="/swagger-custom.js"></script>
     <script>
       window.ui = SwaggerUIBundle({
         url: '/docs.json',

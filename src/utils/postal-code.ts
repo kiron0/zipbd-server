@@ -278,6 +278,15 @@ export const postalData: Response["data"] = [
           },
         ],
       },
+      {
+        city: "Taltali",
+        postOffices: [
+          {
+            postOffice: "Taltali",
+            postalCode: "8711",
+          },
+        ],
+      },
     ],
   },
   {
@@ -1025,7 +1034,7 @@ export const postalData: Response["data"] = [
             postalCode: "3621",
           },
           {
-            postOffice: "Pashchim Kherihar Al",
+            postOffice: "Pashchim Kherihar Alzamia Islamia Madrasa",
             postalCode: "3622",
           },
           {
@@ -1813,6 +1822,15 @@ export const postalData: Response["data"] = [
         ],
       },
       {
+        city: "Meghna",
+        postOffices: [
+          {
+            postOffice: "Meghna",
+            postalCode: "3515",
+          },
+        ],
+      },
+      {
         city: "Muradnagar",
         postOffices: [
           {
@@ -1895,11 +1913,6 @@ export const postalData: Response["data"] = [
             postOffice: "Cox's Bazar Sadar",
             postalCode: "4700",
           },
-        ],
-      },
-      {
-        city: "Coxs Bazar Sadar",
-        postOffices: [
           {
             postOffice: "Eidga",
             postalCode: "4702",
@@ -2028,15 +2041,7 @@ export const postalData: Response["data"] = [
           },
           {
             postOffice: "Dhaka Sadar",
-            postalCode: "1216",
-          },
-          {
-            postOffice: "Dhaka Sadar",
             postalCode: "1220",
-          },
-          {
-            postOffice: "Dhaka Sadar",
-            postalCode: "1221",
           },
           {
             postOffice: "Dhaka Sadar",
@@ -2053,10 +2058,6 @@ export const postalData: Response["data"] = [
           {
             postOffice: "Dhaka Sadar",
             postalCode: "1228",
-          },
-          {
-            postOffice: "Dhaka Sadar",
-            postalCode: "1230",
           },
         ],
       },
@@ -2098,6 +2099,10 @@ export const postalData: Response["data"] = [
       {
         city: "Jatrabari",
         postOffices: [
+          {
+            postOffice: "Dania TSO",
+            postalCode: "1236",
+          },
           {
             postOffice: "Dhania TSO",
             postalCode: "1232",
@@ -2173,8 +2178,16 @@ export const postalData: Response["data"] = [
         city: "Mirpur",
         postOffices: [
           {
-            postOffice: "Mirpur TSO",
+            postOffice: "Mirpur Bazar",
             postalCode: "1218",
+          },
+          {
+            postOffice: "Mirpur TSO",
+            postalCode: "1216",
+          },
+          {
+            postOffice: "Pallabi",
+            postalCode: "1221",
           },
         ],
       },
@@ -2234,7 +2247,7 @@ export const postalData: Response["data"] = [
         ],
       },
       {
-        city: "New market",
+        city: "New Market",
         postOffices: [
           {
             postOffice: "New Market TSO",
@@ -2341,7 +2354,7 @@ export const postalData: Response["data"] = [
         postOffices: [
           {
             postOffice: "Uttara Model Town TSO",
-            postalCode: "1231",
+            postalCode: "1230",
           },
         ],
       },
@@ -2824,12 +2837,24 @@ export const postalData: Response["data"] = [
             postalCode: "1701",
           },
           {
+            postOffice: "Bangladesh Open University",
+            postalCode: "1705",
+          },
+          {
             postOffice: "Chandna",
             postalCode: "1702",
           },
           {
+            postOffice: "DUET",
+            postalCode: "1707",
+          },
+          {
             postOffice: "Gazipur Sadar",
             postalCode: "1700",
+          },
+          {
+            postOffice: "IPSA",
+            postalCode: "1706",
           },
           {
             postOffice: "National University",
@@ -2917,25 +2942,20 @@ export const postalData: Response["data"] = [
             postalCode: "1745",
           },
           {
-            postOffice: "Satkhamair",
-            postalCode: "1744",
-          },
-          {
-            postOffice: "Sreepur",
-            postalCode: "1740",
-          },
-        ],
-      },
-      {
-        city: "Sripur",
-        postOffices: [
-          {
             postOffice: "Rajendrapur",
             postalCode: "1741",
           },
           {
             postOffice: "Rajendrapur Cantonment",
             postalCode: "1742",
+          },
+          {
+            postOffice: "Satkhamair",
+            postalCode: "1744",
+          },
+          {
+            postOffice: "Sreepur",
+            postalCode: "1740",
           },
         ],
       },
@@ -3530,17 +3550,12 @@ export const postalData: Response["data"] = [
         ],
       },
       {
-        city: "Shailakupa",
+        city: "Shailkupa",
         postOffices: [
           {
             postOffice: "Kumiradaha",
             postalCode: "7321",
           },
-        ],
-      },
-      {
-        city: "Shailkupa",
-        postOffices: [
           {
             postOffice: "Shailkupa",
             postalCode: "7320",
@@ -3760,15 +3775,6 @@ export const postalData: Response["data"] = [
           {
             postOffice: "Senhati",
             postalCode: "9222",
-          },
-        ],
-      },
-      {
-        city: "Doulatpur",
-        postOffices: [
-          {
-            postOffice: "Doulatpur",
-            postalCode: "1860",
           },
         ],
       },
@@ -4587,6 +4593,15 @@ export const postalData: Response["data"] = [
     district: "Manikganj",
     cities: [
       {
+        city: "Daulatpur",
+        postOffices: [
+          {
+            postOffice: "Daulatpur",
+            postalCode: "1860",
+          },
+        ],
+      },
+      {
         city: "Gheor",
         postOffices: [
           {
@@ -5141,7 +5156,7 @@ export const postalData: Response["data"] = [
         city: "Mymensingh Sadar",
         postOffices: [
           {
-            postOffice: "Agriculture Universi",
+            postOffice: "Agriculture University",
             postalCode: "2202",
           },
           {
@@ -5606,7 +5621,7 @@ export const postalData: Response["data"] = [
             postalCode: "1613",
           },
           {
-            postOffice: "Ghorashal Urea Facto",
+            postOffice: "Ghorashal Urea Factory",
             postalCode: "1611",
           },
           {
@@ -6178,6 +6193,10 @@ export const postalData: Response["data"] = [
             postalCode: "3800",
           },
           {
+            postOffice: "Noakhali Science and Technology University",
+            postalCode: "3814",
+          },
+          {
             postOffice: "Pak Kishoreganj",
             postalCode: "3804",
           },
@@ -6213,6 +6232,15 @@ export const postalData: Response["data"] = [
           {
             postOffice: "T.P. Lamua",
             postalCode: "3865",
+          },
+        ],
+      },
+      {
+        city: "Subarnachar",
+        postOffices: [
+          {
+            postOffice: "Charbata",
+            postalCode: "3813",
           },
         ],
       },
@@ -6450,6 +6478,10 @@ export const postalData: Response["data"] = [
           {
             postOffice: "Khepupara",
             postalCode: "8650",
+          },
+          {
+            postOffice: "Kuakata",
+            postalCode: "8652",
           },
           {
             postOffice: "Mahipur",
@@ -7069,7 +7101,7 @@ export const postalData: Response["data"] = [
         ],
       },
       {
-        city: "kalaroa",
+        city: "Kalaroa",
         postOffices: [
           {
             postOffice: "Chandanpur",
@@ -7084,7 +7116,7 @@ export const postalData: Response["data"] = [
             postalCode: "9412",
           },
           {
-            postOffice: "kalaroa",
+            postOffice: "Kalaroa",
             postalCode: "9410",
           },
           {
@@ -7155,7 +7187,7 @@ export const postalData: Response["data"] = [
             postalCode: "9402",
           },
           {
-            postOffice: "Satkhira Islamia Acc",
+            postOffice: "Satkhira Islamia Academy",
             postalCode: "9401",
           },
           {
@@ -7732,6 +7764,15 @@ export const postalData: Response["data"] = [
           {
             postOffice: "Companiganj",
             postalCode: "3140",
+          },
+        ],
+      },
+      {
+        city: "Dakshin Surma",
+        postOffices: [
+          {
+            postOffice: "Dakshin Surma",
+            postalCode: "3110",
           },
         ],
       },

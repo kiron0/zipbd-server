@@ -1,5 +1,7 @@
+const MAX_QUERY_LENGTH = 100;
+
 function normalize(input: string): string {
-  return (input || "").toLowerCase().trim();
+  return (input || "").toLowerCase().trim().slice(0, MAX_QUERY_LENGTH);
 }
 
 function levenshtein(a: string, b: string): number {
@@ -28,6 +30,9 @@ export function getSuggestions(
   limit: number = 5,
 ): string[] {
   const q = normalize(query);
+  if (!q) return [];
+
+  const threshold = q.length <= 3 ? 1 : q.length <= 6 ? 2 : 3;
   const list = candidates.map((name) => {
     const nl = normalize(name);
     const distance = levenshtein(q, nl);
@@ -37,7 +42,6 @@ export function getSuggestions(
     return { name, score, distance, nl };
   });
 
-  const threshold = q.length <= 3 ? 1 : q.length <= 6 ? 2 : 3;
   return list
     .filter((x) => x.nl.includes(q) || x.distance <= threshold)
     .sort((a, b) => a.score - b.score)

@@ -1,90 +1,176 @@
+import httpStatus from "http-status";
+import { AppError } from "../../../middleware/errorHandler";
 import type {
-  BaseSearchResult,
+  CityInfo,
   DistrictInfo,
   PostalEntry,
   Response,
 } from "../../../types";
 import { getSuggestions, postalData } from "../../../utils";
 
-const districtsArray: DistrictInfo[] = postalData;
+export interface ExportRecord {
+  district: string;
+  city: string;
+  postOffice: string;
+  postalCode: string;
+}
 
-function flattenDistrict(d: DistrictInfo): PostalEntry[] {
-  return d.cities.flatMap((c) =>
-    c.postOffices.map((po) => ({
+export interface DownloadResult {
+  data:
+    | string
+    | {
+        total: number;
+        timestamp: string;
+        data: ExportRecord[];
+      };
+  message: string;
+  contentType: string;
+  filename: string;
+}
+
+interface IndexedDistrict {
+  district: string;
+  cities: CityInfo[];
+  cityNames: string[];
+  cityMap: Map<string, PostalEntry[]>;
+  flattened: ExportRecord[];
+}
+
+const VALID_EXPORT_FORMATS = new Set(["json", "csv", "xml", "txt"]);
+
+// Pre-sort and index the static dataset once at startup for O(1) lookups.
+const sortedPostalData: DistrictInfo[] = [...postalData]
+  .map((d) => ({
+    district: d.district,
+    cities: [...d.cities]
+      .map((c) => ({
+        city: c.city,
+        postOffices: [...c.postOffices].sort((a, b) =>
+          a.postOffice.localeCompare(b.postOffice),
+        ),
+      }))
+      .sort((a, b) => a.city.localeCompare(b.city)),
+  }))
+  .sort((a, b) => a.district.localeCompare(b.district));
+
+const sortedDistrictNames: string[] = sortedPostalData.map((d) => d.district);
+const districtIndex = new Map<string, IndexedDistrict>();
+const allExportRecords: ExportRecord[] = [];
+
+let totalCitiesCount = 0;
+let totalPostOfficesCount = 0;
+
+for (const d of sortedPostalData) {
+  const cityNames: string[] = [];
+  const cityMap = new Map<string, PostalEntry[]>();
+  const flattened: ExportRecord[] = [];
+
+  for (const c of d.cities) {
+    totalCitiesCount += 1;
+    cityNames.push(c.city);
+
+    const entries: PostalEntry[] = c.postOffices.map((po) => ({
       city: c.city,
       postOffice: po.postOffice,
       postalCode: po.postalCode,
-    })),
-  );
+    }));
+    cityMap.set(c.city.toLowerCase(), entries);
+
+    for (const po of c.postOffices) {
+      totalPostOfficesCount += 1;
+      const record: ExportRecord = {
+        district: d.district,
+        city: c.city,
+        postOffice: po.postOffice,
+        postalCode: po.postalCode,
+      };
+      flattened.push(record);
+      allExportRecords.push(record);
+    }
+  }
+
+  flattened.sort((a, b) => a.postOffice.localeCompare(b.postOffice));
+
+  districtIndex.set(d.district.toLowerCase(), {
+    district: d.district,
+    cities: d.cities,
+    cityNames,
+    cityMap,
+    flattened,
+  });
 }
 
-async function searchByDistrictBase(
-  district: string,
-): Promise<BaseSearchResult> {
-  if (!district || typeof district !== "string") {
-    throw new Error("District is required");
-  }
+allExportRecords.sort((a, b) => a.postOffice.localeCompare(b.postOffice));
 
-  const lowerDistrict = district.toLowerCase();
+const datasetMetadata: Response["metadata"] = {
+  totalDistricts: sortedPostalData.length,
+  totalCities: totalCitiesCount,
+  totalPostOffices: totalPostOfficesCount,
+};
 
-  const matched = districtsArray.find(
-    (d) => d.district.toLowerCase() === lowerDistrict,
-  );
+export function getDatasetMetadata(): Response["metadata"] {
+  return { ...datasetMetadata };
+}
 
-  if (!matched) {
-    return { district, postOffices: [] };
-  }
+function escapeCsvCell(value: string): string {
+  const neutralized = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+}
 
-  return {
-    district: matched.district,
-    postOffices: flattenDistrict(matched),
-  };
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function toFilenameSlug(value: string): string {
+  const slug = value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || "data";
 }
 
 export async function getAllDistrictsService(): Promise<{
   data: string[];
   message: string;
 }> {
-  const districts: string[] = districtsArray
-    .map((d) => d.district)
-    .sort((a, b) => a.localeCompare(b));
   return {
-    data: districts,
-    message: `Found ${districts.length} districts`,
+    data: sortedDistrictNames,
+    message: `Found ${sortedDistrictNames.length} districts`,
   };
 }
 
 export async function getCitiesByDistrictService(district: string): Promise<{
+  found: boolean;
   data: string[];
   message: string;
   suggestions?: string[];
 }> {
-  if (!district || typeof district !== "string") {
-    throw new Error("District is required");
+  if (!district || typeof district !== "string" || !district.trim()) {
+    throw new AppError(httpStatus.BAD_REQUEST, "District is required");
   }
 
-  const lowerDistrict = district.toLowerCase();
-  const matched = districtsArray.find(
-    (d) => d.district.toLowerCase() === lowerDistrict,
-  );
+  const normalizedDistrict = district.trim().toLowerCase();
+  const matched = districtIndex.get(normalizedDistrict);
 
   if (!matched) {
-    const districtNames = districtsArray.map((d) => d.district);
-    const suggestions = getSuggestions(district, districtNames);
+    const suggestions = getSuggestions(district, sortedDistrictNames);
     return {
+      found: false,
       data: [],
       message: "District not found",
       ...(suggestions.length ? { suggestions } : {}),
     };
   }
 
-  const cities: string[] = matched.cities
-    .map((c) => c.city)
-    .sort((a, b) => a.localeCompare(b));
-
   return {
-    data: cities,
-    message: `Found ${cities.length} cities in ${matched.district}`,
+    found: true,
+    data: matched.cityNames,
+    message: `Found ${matched.cityNames.length} cities in ${matched.district}`,
   };
 }
 
@@ -92,81 +178,59 @@ export async function getPostOfficesByDistrictService(
   district: string,
   city: string,
 ): Promise<{
+  found: boolean;
   data: PostalEntry[];
   message: string;
   suggestions?: string[];
 }> {
   if (!district || typeof district !== "string" || !district.trim()) {
-    throw new Error("District is required");
+    throw new AppError(httpStatus.BAD_REQUEST, "District is required");
   }
 
   if (!city || typeof city !== "string" || !city.trim()) {
-    throw new Error("City is required");
+    throw new AppError(httpStatus.BAD_REQUEST, "City is required");
   }
 
   const lowerDistrict = district.trim().toLowerCase();
   const lowerCity = city.trim().toLowerCase();
 
-  const matchedDistrict = districtsArray.find(
-    (d) => d.district.toLowerCase() === lowerDistrict,
-  );
+  const matchedDistrict = districtIndex.get(lowerDistrict);
 
   if (!matchedDistrict) {
-    const districtNames = districtsArray.map((d) => d.district);
-    const suggestions = getSuggestions(district, districtNames);
+    const suggestions = getSuggestions(district, sortedDistrictNames);
     return {
+      found: false,
       data: [],
       message: "District not found",
       ...(suggestions.length ? { suggestions } : {}),
     };
   }
 
-  const cityInfo = matchedDistrict.cities.find(
-    (c) => c.city.toLowerCase() === lowerCity,
-  );
-  if (!cityInfo) {
-    const cityNames = matchedDistrict.cities.map((c) => c.city);
-    const suggestions = getSuggestions(city, cityNames);
+  const postOffices = matchedDistrict.cityMap.get(lowerCity);
+  if (!postOffices) {
+    const suggestions = getSuggestions(city, matchedDistrict.cityNames);
     return {
+      found: false,
       data: [],
       message: "City not found in the specified district",
       ...(suggestions.length ? { suggestions } : {}),
     };
   }
-  const postOffices: PostalEntry[] = cityInfo.postOffices
-    .map((po) => ({
-      city: cityInfo.city,
-      postOffice: po.postOffice,
-      postalCode: po.postalCode,
-    }))
-    .sort((a, b) => a.postOffice.localeCompare(b.postOffice));
+
+  const canonicalCity = postOffices[0]?.city ?? city.trim();
 
   return {
+    found: true,
     data: postOffices,
-    message: `Found ${postOffices.length} post offices in ${matchedDistrict.district}, ${cityInfo.city}`,
+    message: `Found ${postOffices.length} post offices in ${matchedDistrict.district}, ${canonicalCity}`,
   };
 }
 
 export async function getAllDataService(): Promise<Response> {
-  const data = [...districtsArray].sort((a, b) =>
-    a.district.localeCompare(b.district),
-  );
-
-  const totalDistricts = data.length;
-  const totalCities = data.reduce((acc, d) => acc + d.cities.length, 0);
-  const totalPostOffices = data.reduce(
-    (acc, d) => acc + d.cities.reduce((a, c) => a + c.postOffices.length, 0),
-    0,
-  );
-
   return {
-    data,
-    metadata: {
-      totalDistricts,
-      totalCities,
-      totalPostOffices,
-    },
-    message: `Found ${totalDistricts} districts, ${totalCities} cities, and ${totalPostOffices} post offices`,
+    data: sortedPostalData,
+    metadata: datasetMetadata,
+    message: `Found ${datasetMetadata.totalDistricts} districts, ${datasetMetadata.totalCities} cities, and ${datasetMetadata.totalPostOffices} post offices`,
   };
 }
 
@@ -174,111 +238,123 @@ export async function downloadDataService(
   format: string = "json",
   district?: string,
   city?: string,
-): Promise<{
-  data: any;
-  message: string;
-  contentType: string;
-  filename: string;
-}> {
-  let dataToExport: any;
+): Promise<DownloadResult> {
+  const normalizedFormat = format.trim().toLowerCase() || "json";
+  if (!VALID_EXPORT_FORMATS.has(normalizedFormat)) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      `Invalid format "${format}". Supported formats: json, csv, xml, txt`,
+    );
+  }
 
-  if (district) {
-    const districtResult = await searchByDistrictBase(district);
-    if (districtResult.postOffices.length === 0) {
-      throw new Error("District not found");
+  const trimmedDistrict = district?.trim();
+  const trimmedCity = city?.trim();
+
+  if (trimmedCity && !trimmedDistrict) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "District query parameter is required when filtering by city",
+    );
+  }
+
+  let dataToExport: ExportRecord[];
+  let filenameScope = "all";
+
+  if (trimmedDistrict) {
+    const matchedDistrict = districtIndex.get(trimmedDistrict.toLowerCase());
+    if (!matchedDistrict) {
+      throw new AppError(httpStatus.NOT_FOUND, "District not found");
     }
 
-    if (city) {
-      const cityEntries = districtResult.postOffices.filter(
-        (entry) =>
-          entry.city.toLowerCase() === city.toLowerCase() ||
-          entry.city.toLowerCase().includes(city.toLowerCase()),
-      );
+    filenameScope = toFilenameSlug(matchedDistrict.district);
 
-      if (cityEntries.length === 0) {
-        throw new Error("City not found in the specified district");
+    if (trimmedCity) {
+      const lowerCity = trimmedCity.toLowerCase();
+      const exactEntries = matchedDistrict.cityMap.get(lowerCity);
+
+      if (exactEntries) {
+        dataToExport = exactEntries.map((entry) => ({
+          district: matchedDistrict.district,
+          city: entry.city,
+          postOffice: entry.postOffice,
+          postalCode: entry.postalCode,
+        }));
+      } else {
+        const partialEntries = matchedDistrict.flattened.filter((entry) =>
+          entry.city.toLowerCase().includes(lowerCity),
+        );
+
+        if (partialEntries.length === 0) {
+          throw new AppError(
+            httpStatus.NOT_FOUND,
+            "City not found in the specified district",
+          );
+        }
+
+        dataToExport = partialEntries;
       }
 
-      dataToExport = cityEntries
-        .map((entry) => ({
-          district: districtResult.district,
-          city: entry.city,
-          postOffice: entry.postOffice,
-          postalCode: entry.postalCode,
-        }))
-        .sort((a, b) => a.postOffice.localeCompare(b.postOffice));
+      filenameScope = `${filenameScope}-${toFilenameSlug(trimmedCity)}`;
     } else {
-      dataToExport = districtResult.postOffices
-        .map((entry) => ({
-          district: districtResult.district,
-          city: entry.city,
-          postOffice: entry.postOffice,
-          postalCode: entry.postalCode,
-        }))
-        .sort((a, b) => a.postOffice.localeCompare(b.postOffice));
+      dataToExport = matchedDistrict.flattened;
     }
   } else {
-    dataToExport = districtsArray
-      .flatMap((d) =>
-        d.cities.flatMap((c) =>
-          c.postOffices.map((po) => ({
-            district: d.district,
-            city: c.city,
-            postOffice: po.postOffice,
-            postalCode: po.postalCode,
-          })),
-        ),
-      )
-      .sort((a, b) => a.postOffice.localeCompare(b.postOffice));
+    dataToExport = allExportRecords;
   }
 
   const timestamp = new Date().toISOString().split("T")[0];
 
-  switch (format.toLowerCase()) {
-    case "csv":
+  switch (normalizedFormat) {
+    case "csv": {
       const csvHeaders = "District,City,Post Office,Postal Code\n";
       const csvData = dataToExport
-        .map(
-          (entry: any) =>
-            `"${entry.district}","${entry.city}","${entry.postOffice}","${entry.postalCode}"`,
+        .map((entry) =>
+          [
+            escapeCsvCell(entry.district),
+            escapeCsvCell(entry.city),
+            escapeCsvCell(entry.postOffice),
+            escapeCsvCell(entry.postalCode),
+          ].join(","),
         )
         .join("\n");
-      const csvContent = csvHeaders + csvData;
 
       return {
-        data: csvContent,
+        data: csvHeaders + csvData,
         message: `Downloaded ${dataToExport.length} records in CSV format`,
-        contentType: "text/csv",
-        filename: `postal-codes-${district || "all"}-${timestamp}.csv`,
+        contentType: "text/csv; charset=utf-8",
+        filename: `postal-codes-${filenameScope}-${timestamp}.csv`,
       };
+    }
 
-    case "xml":
+    case "xml": {
+      const xmlEntries = dataToExport
+        .map(
+          (entry) => `  <entry>
+    <district>${escapeXml(entry.district)}</district>
+    <city>${escapeXml(entry.city)}</city>
+    <postOffice>${escapeXml(entry.postOffice)}</postOffice>
+    <postalCode>${escapeXml(entry.postalCode)}</postalCode>
+  </entry>`,
+        )
+        .join("\n");
+
       const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
 <postalCodes>
-  ${dataToExport
-    .map(
-      (entry: any) => `
-  <entry>
-    <district>${entry.district}</district>
-    <city>${entry.city}</city>
-    <postOffice>${entry.postOffice}</postOffice>
-    <postalCode>${entry.postalCode}</postalCode>
-  </entry>`,
-    )
-    .join("")}
+${xmlEntries}
 </postalCodes>`;
 
       return {
         data: xmlContent,
         message: `Downloaded ${dataToExport.length} records in XML format`,
-        contentType: "application/xml",
-        filename: `postal-codes-${district || "all"}-${timestamp}.xml`,
+        contentType: "application/xml; charset=utf-8",
+        filename: `postal-codes-${filenameScope}-${timestamp}.xml`,
       };
+    }
 
-    case "txt":
+    case "txt": {
       const txtContent = dataToExport
         .map(
-          (entry: any) =>
+          (entry) =>
             `${entry.district}\t${entry.city}\t${entry.postOffice}\t${entry.postalCode}`,
         )
         .join("\n");
@@ -286,9 +362,10 @@ export async function downloadDataService(
       return {
         data: txtContent,
         message: `Downloaded ${dataToExport.length} records in TXT format`,
-        contentType: "text/plain",
-        filename: `postal-codes-${district || "all"}-${timestamp}.txt`,
+        contentType: "text/plain; charset=utf-8",
+        filename: `postal-codes-${filenameScope}-${timestamp}.txt`,
       };
+    }
 
     case "json":
     default:
@@ -299,8 +376,8 @@ export async function downloadDataService(
           data: dataToExport,
         },
         message: `Downloaded ${dataToExport.length} records in JSON format`,
-        contentType: "application/json",
-        filename: `postal-codes-${district || "all"}-${timestamp}.json`,
+        contentType: "application/json; charset=utf-8",
+        filename: `postal-codes-${filenameScope}-${timestamp}.json`,
       };
   }
 }
