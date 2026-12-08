@@ -414,34 +414,6 @@ const options: Options = { definition: swaggerDefinition, apis: [] };
 export const swaggerSpec = swaggerJsdoc(options);
 
 export function mountSwagger(app: Application): void {
-  app.get("/swagger-custom.js", (_req: Request, res: Response) => {
-    const script = `
-      (function () {
-        var observer;
-        function linkTitle() {
-          var titleEl = document.querySelector('.swagger-ui .info .title');
-          if (!titleEl) return false;
-          if (titleEl.getAttribute('data-home-linked') !== 'true') {
-            titleEl.setAttribute('data-home-linked', 'true');
-            titleEl.style.cursor = 'pointer';
-            titleEl.addEventListener('click', function () { window.location.href = '/'; });
-          }
-          if (observer) {
-            observer.disconnect();
-            observer = null;
-          }
-          return true;
-        }
-        if (!linkTitle()) {
-          observer = new MutationObserver(function () { linkTitle(); });
-          observer.observe(document.body, { childList: true, subtree: true });
-        }
-      })();
-    `;
-    res.setHeader("Cache-Control", "public, max-age=3600");
-    res.type("application/javascript").send(script);
-  });
-
   app.get("/docs.json", (_req: Request, res: Response) => {
     res.setHeader("Cache-Control", "public, max-age=3600");
     res.setHeader("Content-Type", "application/json");
@@ -454,25 +426,112 @@ export function mountSwagger(app: Application): void {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZipBD API Docs</title>
+    <title>ZipBD — API Docs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="${CSS_URL}" />
     <style>
+      :root {
+        --bg: #f7f4ee;
+        --surface: #fdfbf7;
+        --raised: #efe9df;
+        --text: #1f1b16;
+        --text-secondary: #5e554a;
+        --postal: #0f6b4a;
+        --border: rgba(31, 27, 22, 0.1);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+      }
+      .zipbd-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(247, 244, 238, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .zipbd-bar-inner {
+        max-width: 1460px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .zipbd-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .zipbd-brand svg { color: var(--postal); }
+      .zipbd-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .zipbd-nav a {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 6px;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .zipbd-nav a:hover {
+        color: var(--text);
+        background: var(--raised);
+      }
       .topbar { display: none; }
-      .swagger-ui .info .title small { background: #059669; }
-      .swagger-ui .model-box { border-radius: 8px; }
-      .swagger-ui .opblock-tag { font-size: 1.1rem; }
+      .swagger-ui { font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif; color: var(--text); }
+      .swagger-ui .wrapper { padding: 0 24px; }
+      .swagger-ui .info { margin: 32px 0 24px; }
+      .swagger-ui .info .title { font-family: "Instrument Sans", sans-serif; font-weight: 500; color: var(--text); }
+      .swagger-ui .info .title small { background: var(--postal); border-radius: 6px; font-family: "IBM Plex Mono", monospace; }
+      .swagger-ui .opblock-tag { font-family: "Instrument Sans", sans-serif; font-weight: 500; font-size: 1.05rem; border-bottom-color: var(--border); }
+      .swagger-ui .opblock.opblock-get { background: var(--surface); border-color: var(--border); border-radius: 10px; box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04); }
+      .swagger-ui .opblock.opblock-get .opblock-summary-method { background: var(--postal); border-radius: 6px; font-family: "IBM Plex Mono", monospace; font-weight: 500; }
+      .swagger-ui .opblock.opblock-get .opblock-summary { border-color: var(--border); }
+      .swagger-ui .opblock .opblock-summary-path { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--text); }
+      .swagger-ui .btn { border-radius: 6px; box-shadow: none; }
+      .swagger-ui .btn.execute { background: var(--postal); border-color: var(--postal); }
       .swagger-ui section.models, .swagger-ui .models { display: none !important; }
-      .swagger-ui .info a.link { display: none !important; }
-      .swagger-ui .info .base-url { display: none !important; }
-      .swagger-ui .info .url { display: none !important; }
-      body { margin: 0; }
+      .swagger-ui .info a.link, .swagger-ui .info .base-url, .swagger-ui .info .url { display: none !important; }
     </style>
   </head>
   <body>
+    <header class="zipbd-bar">
+      <div class="zipbd-bar-inner">
+        <a href="/" class="zipbd-brand">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="2" y="3.5" width="16" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M2.5 5.5L10 10.5L17.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>ZipBD</span>
+        </a>
+        <nav class="zipbd-nav" aria-label="Documentation navigation">
+          <a href="/">Overview</a>
+          <a href="/download">Download</a>
+          <a href="/docs.json">OpenAPI JSON</a>
+        </nav>
+      </div>
+    </header>
     <div id="swagger-ui"></div>
     <script src="${JS_BUNDLE_URL}"></script>
     <script src="${JS_STANDALONE_URL}"></script>
-    <script src="/swagger-custom.js"></script>
     <script>
       window.ui = SwaggerUIBundle({
         url: '/docs.json',

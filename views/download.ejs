@@ -1,370 +1,576 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
-
+<html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Download Postal Codes - ZipBD</title>
-    <meta name="title" content="Download Postal Codes - ZipBD">
-    <meta name="description" content="Download complete postal code datasets for Bangladesh in various formats. Get JSON, CSV, XML, and TXT files for all 64 districts.">
-    <meta name="keywords" content="bangladesh postal code download, zip code data, postal code database download, bangladesh districts data">
-    <meta name="author" content="Toufiq Hasan Kiron">
-    <meta name="robots" content="index, follow">
-    <meta name="language" content="English">
-    <meta name="revisit-after" content="7 days">
+    <title>Download Postal Codes — ZipBD</title>
+    <meta name="title" content="Download Postal Codes — ZipBD" />
+    <meta
+      name="description"
+      content="Download verified Bangladesh postal code datasets in JSON, CSV, XML, and TXT formats for all 64 districts."
+    />
+    <meta name="author" content="Toufiq Hasan Kiron" />
+    <meta name="robots" content="index, follow" />
 
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://zipbd-server.vercel.app/download">
-    <meta property="og:title" content="Download Postal Codes - ZipBD">
-    <meta property="og:description" content="Download complete postal code datasets for Bangladesh in various formats.">
-    <meta property="og:image" content="https://kiron.dev/android-chrome-512x512.png">
-    <meta property="og:site_name" content="ZipBD">
-    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://zipbd-server.vercel.app/download" />
+    <meta property="og:title" content="Download Postal Codes — ZipBD" />
+    <meta
+      property="og:description"
+      content="Download verified Bangladesh postal code datasets in JSON, CSV, XML, and TXT formats."
+    />
+    <meta property="og:image" content="https://kiron.dev/android-chrome-512x512.png" />
+    <meta property="og:site_name" content="ZipBD" />
 
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://zipbd-server.vercel.app/download">
-    <meta property="twitter:title" content="Download Postal Codes - ZipBD">
-    <meta property="twitter:description" content="Download complete postal code datasets for Bangladesh in various formats.">
-    <meta property="twitter:image" content="https://kiron.dev/android-chrome-512x512.png">
-    <meta property="twitter:creator" content="@kiron0">
+    <meta name="theme-color" content="#0f6b4a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="canonical" href="https://zipbd-server.vercel.app/download" />
 
-    <meta name="theme-color" content="#3b82f6">
-    <meta name="msapplication-TileColor" content="#3b82f6">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="ZipBD">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://kiron.dev/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="https://kiron.dev/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://kiron.dev/apple-touch-icon.png" />
 
-    <link rel="canonical" href="https://zipbd-server.vercel.app/download">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
 
-    <link rel="shortcut icon" href="https://kiron.dev/android-chrome-512x512.png" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="https://kiron.dev/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="https://kiron.dev/favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="https://kiron.dev/apple-touch-icon.png">
-    <link rel="manifest" href="https://kiron.dev/site.webmanifest">
+    <style>
+      :root {
+        --bg: #f7f4ee;
+        --surface: #fdfbf7;
+        --raised: #efe9df;
+        --text: #1f1b16;
+        --text-secondary: #5e554a;
+        --text-muted: #7b7266;
+        --postal: #0f6b4a;
+        --postal-fg: #fdfbf7;
+        --postal-soft: rgba(15, 107, 74, 0.09);
+        --postal-border: rgba(15, 107, 74, 0.28);
+        --border: rgba(31, 27, 22, 0.1);
+        --shadow-sm: 0 1px 2px rgba(31, 27, 22, 0.05);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161513;
+          --surface: #1c1a18;
+          --raised: #262421;
+          --text: #efe9de;
+          --text-secondary: #aaa398;
+          --text-muted: #8a847a;
+          --postal: #38b282;
+          --postal-fg: #0f1a15;
+          --postal-soft: rgba(56, 178, 130, 0.12);
+          --postal-border: rgba(56, 178, 130, 0.3);
+          --border: rgba(239, 233, 222, 0.09);
+          --shadow-sm: none;
+        }
+      }
 
-    <link href="https://fonts.googleapis.com/css2?family=Concert+One&display=swap" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "ZipBD Download",
-      "description": "Download complete postal code datasets for Bangladesh in various formats.",
-      "url": "https://zipbd-server.vercel.app/download",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Web",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "BDT"
-      },
-      "author": {
-        "@type": "Person",
-        "name": "Toufiq Hasan Kiron",
-        "url": "https://kiron.dev"
-      },
-      "creator": {
-        "@type": "Person",
-        "name": "Toufiq Hasan Kiron",
-        "url": "https://kiron.dev"
-      },
-      "keywords": "bangladesh postal code download, zip code data, postal code database",
-      "inLanguage": "en-US",
-      "isAccessibleForFree": true
-    }
-    </script>
-  <style>
-    body {
-      font-family: "Concert One", sans-serif;
-    }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
 
-    .download-card {
-      transition: all 0.3s ease;
-    }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
 
-    .download-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    }
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
 
-    .download-btn {
-      transition: all 0.3s ease;
-    }
+      .mono {
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
 
-    .download-btn:hover {
-      transform: scale(1.05);
-    }
-  </style>
-</head>
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
 
-<body class="bg-gray-50">
-  <header class="bg-gradient-to-bl from-sky-500 to-indigo-500 text-white py-8">
-    <div class="container mx-auto px-4 md:px-0">
-      <div class="flex flex-col items-center justify-center text-center md:text-left">
-        <h1 class="text-3xl md:text-4xl font-bold">ZipBD</h1>
-        <p class="text-blue-100">Download Complete Postal Code Datasets</p>
-        <nav class="mt-4" aria-label="Main navigation">
-          <ul class="flex flex-wrap justify-center gap-4 text-sm">
-            <li><a href="/" class="hover:text-blue-200 transition-colors underline">Home</a></li>
-            <li><a href="#download" class="hover:text-blue-200 transition-colors underline">Download</a></li>
-            <li><a href="/docs" class="hover:text-blue-200 transition-colors underline">API Docs</a></li>
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .brand svg {
+        color: var(--postal);
+      }
+
+      .nav-list {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        transition: color 150ms var(--ease), background-color 150ms var(--ease);
+      }
+
+      .nav-link:hover,
+      .nav-link[aria-current="page"] {
+        color: var(--text);
+        background: var(--raised);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        transition: color 150ms var(--ease), background-color 150ms var(--ease),
+          border-color 150ms var(--ease), transform 150ms var(--ease);
+      }
+
+      .btn:hover {
+        background: var(--raised);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn:focus-visible,
+      .nav-link:focus-visible {
+        outline: 2px solid var(--postal);
+        outline-offset: 2px;
+      }
+
+      .btn-primary {
+        background: var(--postal);
+        color: var(--postal-fg);
+        border-color: transparent;
+      }
+
+      .btn-primary:hover {
+        background: var(--postal);
+        opacity: 0.92;
+      }
+
+      .btn-sm {
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 6px;
+        font-size: 12px;
+      }
+
+      .page-head {
+        padding: 56px 0 36px;
+      }
+
+      .page-head h1 {
+        margin: 0;
+        font-size: clamp(30px, 4vw, 42px);
+        line-height: 1.12;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .page-sub {
+        margin: 12px 0 0;
+        max-width: 560px;
+        font-size: 16px;
+        color: var(--text-secondary);
+      }
+
+      .meta-strip {
+        margin-top: 24px;
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .meta-strip strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .section {
+        padding: 36px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .section-title {
+        margin: 0 0 6px;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+
+      .section-desc {
+        margin: 0 0 24px;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .format-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      .format-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .format-tag {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 3px 8px;
+        border-radius: 5px;
+        border: 1px solid var(--postal-border);
+        background: var(--postal-soft);
+        color: var(--postal);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .format-name {
+        margin: 12px 0 4px;
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .format-desc {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .format-mime {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .district-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .district-table th,
+      .district-table td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      .district-table th {
+        background: color-mix(in srgb, var(--raised) 65%, transparent);
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .district-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .district-table tr:hover td {
+        background: color-mix(in srgb, var(--raised) 40%, transparent);
+      }
+
+      .district-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .usage-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .usage-item {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .usage-item h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .usage-item p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .site-footer {
+        margin-top: 24px;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+        padding: 32px 0;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 900px) {
+        .format-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 600px) {
+        .format-grid,
+        .usage-grid {
+          grid-template-columns: 1fr;
+        }
+        .district-table .col-endpoint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="2" y="3.5" width="16" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M2.5 5.5L10 10.5L17.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>ZipBD</span>
+        </a>
+
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a href="/" class="nav-link">Home</a></li>
+            <li><a href="/download" class="nav-link" aria-current="page">Download</a></li>
+            <li><a href="/docs" class="btn btn-primary btn-sm">API docs</a></li>
           </ul>
         </nav>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <div class="container mx-auto px-4 md:px-0 py-8">
-    <section id="download" class="bg-white rounded-lg shadow-lg p-6 mb-8">
-      <h2 class="text-2xl font-bold mb-4 text-gray-800">📥 Download Postal Code Data</h2>
-      <p class="text-gray-600 mb-6">
-        Download complete postal code datasets for Bangladesh in various formats.
-        All data is free to use and includes postal codes for all 64 districts.
-      </p>
+    <main>
+      <section class="page-head">
+        <div class="container">
+          <h1>Download postal code datasets</h1>
+          <p class="page-sub">
+            Export the full Bangladesh postal directory or filter by district in JSON, CSV, XML, or tab-separated TXT.
+          </p>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <!-- Complete Dataset Downloads -->
-        <div class="download-card bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-          <div class="text-center">
-            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-2">Complete Dataset</h3>
-            <p class="text-sm text-gray-600 mb-4">All postal codes for Bangladesh</p>
-            <a href="/api/v1/download?format=json" class="download-btn inline-block bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
-              Download JSON
-            </a>
+          <div class="meta-strip mono">
+            <span><strong><%= stats.totalDistricts %></strong> districts</span>
+            <span><strong><%= stats.totalCities %></strong> cities</span>
+            <span><strong><%= stats.totalPostOffices.toLocaleString("en-US") %></strong> postal codes</span>
           </div>
         </div>
+      </section>
 
-        <div class="download-card bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-          <div class="text-center">
-            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
+      <section id="download" class="section">
+        <div class="container">
+          <h2 class="section-title">Complete dataset</h2>
+          <p class="section-desc">All <%= stats.totalPostOffices.toLocaleString("en-US") %> records sorted alphabetically by post office.</p>
+
+          <div class="format-grid">
+            <div class="format-card">
+              <div>
+                <span class="format-tag mono">.json</span>
+                <h3 class="format-name">JSON</h3>
+                <p class="format-desc">Structured array with total count and export timestamp</p>
+                <div class="format-mime mono">application/json</div>
+              </div>
+              <a href="/api/v1/download?format=json" class="btn btn-primary">Download JSON</a>
             </div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-2">CSV Format</h3>
-            <p class="text-sm text-gray-600 mb-4">Comma-separated values</p>
-            <a href="/api/v1/download?format=csv" class="download-btn inline-block bg-green-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-green-700 transition-colors">
-              Download CSV
-            </a>
+
+            <div class="format-card">
+              <div>
+                <span class="format-tag mono">.csv</span>
+                <h3 class="format-name">CSV</h3>
+                <p class="format-desc">Spreadsheet-ready columns with escaped values</p>
+                <div class="format-mime mono">text/csv</div>
+              </div>
+              <a href="/api/v1/download?format=csv" class="btn">Download CSV</a>
+            </div>
+
+            <div class="format-card">
+              <div>
+                <span class="format-tag mono">.xml</span>
+                <h3 class="format-name">XML</h3>
+                <p class="format-desc">Entity-escaped hierarchical XML document</p>
+                <div class="format-mime mono">application/xml</div>
+              </div>
+              <a href="/api/v1/download?format=xml" class="btn">Download XML</a>
+            </div>
+
+            <div class="format-card">
+              <div>
+                <span class="format-tag mono">.txt</span>
+                <h3 class="format-name">Plain text</h3>
+                <p class="format-desc">Tab-separated rows for shell scripts and CLI tools</p>
+                <div class="format-mime mono">text/plain</div>
+              </div>
+              <a href="/api/v1/download?format=txt" class="btn">Download TXT</a>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="download-card bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-          <div class="text-center">
-            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-              </svg>
+      <section class="section">
+        <div class="container">
+          <h2 class="section-title">Divisional headquarters</h2>
+          <p class="section-desc">
+            Direct filtered exports. Pass any district name to <span class="mono">/api/v1/download?district=name</span> for all 64 districts.
+          </p>
+
+          <table class="district-table">
+            <thead>
+              <tr>
+                <th>District</th>
+                <th class="col-endpoint">Query parameter</th>
+                <th style="text-align: right;">Export</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% const quickDistricts = ["Dhaka", "Chittagong", "Sylhet", "Rajshahi", "Khulna", "Barisal", "Rangpur", "Mymensingh"]; %>
+              <% quickDistricts.forEach(function (name) { const slug = name.toLowerCase(); %>
+              <tr>
+                <td style="font-weight: 500;"><%= name %></td>
+                <td class="col-endpoint mono" style="color: var(--text-muted); font-size: 12px;">?district=<%= slug %></td>
+                <td>
+                  <div class="district-actions">
+                    <a href="/api/v1/download?format=json&district=<%= slug %>" class="btn btn-sm mono">JSON</a>
+                    <a href="/api/v1/download?format=csv&district=<%= slug %>" class="btn btn-sm mono">CSV</a>
+                    <a href="/api/v1/download?format=xml&district=<%= slug %>" class="btn btn-sm mono">XML</a>
+                  </div>
+                </td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <h2 class="section-title">Usage notes</h2>
+          <div class="usage-grid">
+            <div class="usage-item">
+              <h3>Open license</h3>
+              <p>Free for personal, academic, and commercial applications without attribution gates.</p>
             </div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-2">XML Format</h3>
-            <p class="text-sm text-gray-600 mb-4">Structured XML data</p>
-            <a href="/api/v1/download?format=xml" class="download-btn inline-block bg-purple-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-purple-700 transition-colors">
-              Download XML
-            </a>
+            <div class="usage-item">
+              <h3>No authentication</h3>
+              <p>Direct HTTP downloads without API keys or account registration.</p>
+            </div>
+            <div class="usage-item">
+              <h3>Safe exports</h3>
+              <p>CSV cells neutralize spreadsheet formulas and XML values escape reserved characters.</p>
+            </div>
+            <div class="usage-item">
+              <h3>City filtering</h3>
+              <p>Combine <span class="mono">district</span> and <span class="mono">city</span> parameters to narrow any export.</p>
+            </div>
           </div>
         </div>
+      </section>
+    </main>
 
-        <div class="download-card bg-white rounded-lg shadow-lg p-6 border border-gray-200">
-          <div class="text-center">
-            <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg font-semibold text-gray-800 mb-2">TXT Format</h3>
-            <p class="text-sm text-gray-600 mb-4">Plain text format</p>
-            <a href="/api/v1/download?format=txt" class="download-btn inline-block bg-orange-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-orange-700 transition-colors">
-              Download TXT
-            </a>
-          </div>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span class="mono">&copy; <%= new Date().getFullYear() %> ZipBD · Bangladesh Postal Code API</span>
+        <div style="display: flex; gap: 16px;">
+          <a href="/">Home</a>
+          <a href="/docs">API docs</a>
+          <a href="/docs.json">OpenAPI JSON</a>
         </div>
       </div>
+    </footer>
 
-      <!-- District-specific Downloads -->
-      <div class="bg-gray-50 rounded-lg p-6">
-        <h3 class="text-xl font-bold mb-4 text-gray-800">🏛️ District-Specific Downloads</h3>
-        <p class="text-gray-600 mb-6">
-          Download postal codes for specific districts. Select a district to get filtered data.
-        </p>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Popular Districts -->
-          <div class="bg-white rounded-lg p-4 border border-gray-200">
-            <h4 class="font-semibold text-gray-800 mb-2">Dhaka</h4>
-            <div class="flex gap-2">
-              <a href="/api/v1/download?format=json&district=dhaka" class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200">JSON</a>
-              <a href="/api/v1/download?format=csv&district=dhaka" class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200">CSV</a>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-lg p-4 border border-gray-200">
-            <h4 class="font-semibold text-gray-800 mb-2">Chittagong</h4>
-            <div class="flex gap-2">
-              <a href="/api/v1/download?format=json&district=chittagong" class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200">JSON</a>
-              <a href="/api/v1/download?format=csv&district=chittagong" class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200">CSV</a>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-lg p-4 border border-gray-200">
-            <h4 class="font-semibold text-gray-800 mb-2">Sylhet</h4>
-            <div class="flex gap-2">
-              <a href="/api/v1/download?format=json&district=sylhet" class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200">JSON</a>
-              <a href="/api/v1/download?format=csv&district=sylhet" class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200">CSV</a>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-lg p-4 border border-gray-200">
-            <h4 class="font-semibold text-gray-800 mb-2">Rajshahi</h4>
-            <div class="flex gap-2">
-              <a href="/api/v1/download?format=json&district=rajshahi" class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200">JSON</a>
-              <a href="/api/v1/download?format=csv&district=rajshahi" class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200">CSV</a>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-lg p-4 border border-gray-200">
-            <h4 class="font-semibold text-gray-800 mb-2">Khulna</h4>
-            <div class="flex gap-2">
-              <a href="/api/v1/download?format=json&district=khulna" class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200">JSON</a>
-              <a href="/api/v1/download?format=csv&district=khulna" class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200">CSV</a>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-lg p-4 border border-gray-200">
-            <h4 class="font-semibold text-gray-800 mb-2">Barisal</h4>
-            <div class="flex gap-2">
-              <a href="/api/v1/download?format=json&district=barisal" class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200">JSON</a>
-              <a href="/api/v1/download?format=csv&district=barisal" class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded hover:bg-green-200">CSV</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Data Information -->
-    <section class="bg-white rounded-lg shadow-lg p-6 mb-8">
-      <h2 class="text-2xl font-bold mb-4 text-gray-800">📊 Data Information</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="text-center">
-          <div class="text-3xl font-bold text-blue-600 mb-2"><%= stats.totalDistricts %></div>
-          <div class="text-gray-600">Districts</div>
-        </div>
-        <div class="text-center">
-          <div class="text-3xl font-bold text-green-600 mb-2"><%= stats.totalCities %></div>
-          <div class="text-gray-600">Cities</div>
-        </div>
-        <div class="text-center">
-          <div class="text-3xl font-bold text-purple-600 mb-2"><%= stats.totalPostOffices %></div>
-          <div class="text-gray-600">Postal Codes</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Usage Information -->
-    <section class="bg-white rounded-lg shadow-lg p-6">
-      <h2 class="text-2xl font-bold mb-4 text-gray-800">ℹ️ Usage Information</h2>
-      <div class="space-y-4">
-        <div class="flex items-start space-x-3">
-          <div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="font-semibold text-gray-800">Free to Use</h3>
-            <p class="text-gray-600 text-sm">All data is completely free for personal and commercial use.</p>
-          </div>
-        </div>
-
-        <div class="flex items-start space-x-3">
-          <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="font-semibold text-gray-800">Multiple Formats</h3>
-            <p class="text-gray-600 text-sm">Download in JSON, CSV, XML, or TXT formats for your needs.</p>
-          </div>
-        </div>
-
-        <div class="flex items-start space-x-3">
-          <div class="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="font-semibold text-gray-800">Up-to-Date</h3>
-            <p class="text-gray-600 text-sm">Data is regularly updated with the latest postal code information.</p>
-          </div>
-        </div>
-
-        <div class="flex items-start space-x-3">
-          <div class="w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-            <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="font-semibold text-gray-800">No Authentication</h3>
-            <p class="text-gray-600 text-sm">Direct downloads without any API keys or authentication required.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <footer class="bg-gray-800 text-white py-8 mt-12">
-    <div class="container mx-auto px-4 md:px-0">
-      <div class="flex flex-col items-center justify-center text-center">
-        <div class="flex items-center space-x-2 mb-4">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-          </svg>
-          <span class="text-lg font-medium">ZipBD</span>
-        </div>
-        <p class="text-gray-300 mb-4">Made with ❤️ for Bangladesh</p>
-        <div class="text-sm text-gray-400">
-          &copy; <%= new Date().getFullYear() %> ZipBD. All rights reserved.
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <% if (enableAnalytics) { %>
-  <script defer src="/_vercel/insights/script.js"></script>
-  <% } %>
-  <script>
-          document.addEventListener('DOMContentLoaded', function() {
-            const navLinks = document.querySelectorAll('a[href^="#"]');
-            navLinks.forEach(link => {
-              link.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href');
-                const targetElement = document.querySelector(targetId);
-                if (targetElement) {
-                  targetElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                  });
-                }
-              });
-            });
-          });
-        </script>
-</body>
+    <% if (enableAnalytics) { %>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <% } %>
+  </body>
 </html>
