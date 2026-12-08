@@ -32,7 +32,11 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "../views"));
-app.use(express.static(path.join(__dirname, "../public"), { maxAge: "7d" }));
+app.use(
+  express.static(path.join(__dirname, "../public"), {
+    maxAge: config.env === "production" ? "7d" : 0,
+  }),
+);
 
 app.locals.enableAnalytics = config.env === "production";
 
