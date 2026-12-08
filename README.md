@@ -4,7 +4,7 @@ A fast, lightweight REST API providing verified postal code data for all 64 dist
 
 ## Features
 
-- **Complete Coverage**: All 64 districts of Bangladesh with hierarchical District → City → Post Office data
+- **Complete Coverage**: All 64 districts of Bangladesh (491 cities/thanas, 1,369 verified post offices) with hierarchical District → City → Post Office data
 - **Fast Indexed Lookups**: Pre-sorted and `Map`-indexed in-memory dataset for $O(1)$ district and city lookups
 - **Smart Suggestions**: Fuzzy Levenshtein suggestions returned when a district or city name is misspelled (`404` with `suggestions`)
 - **Multi-Format Export**: Download full or filtered datasets in **JSON**, **CSV**, **XML**, and **TXT** formats (with CSV formula neutralization and XML escaping)

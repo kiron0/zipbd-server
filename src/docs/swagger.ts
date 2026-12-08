@@ -145,7 +145,8 @@ const swaggerDefinition = {
       },
       DownloadJsonResponse: {
         title: "DownloadJsonResponse",
-        description: "JSON payload returned when format=json is used for downloads",
+        description:
+          "JSON payload returned when format=json is used for downloads",
         type: "object",
         properties: {
           total: { type: "integer", example: metadata.totalPostOffices },

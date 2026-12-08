@@ -30,7 +30,8 @@ function getOptionalQueryString(
   return value;
 }
 
-const PUBLIC_CACHE_HEADER = "public, max-age=3600, stale-while-revalidate=86400";
+const PUBLIC_CACHE_HEADER =
+  "public, max-age=3600, stale-while-revalidate=86400";
 
 export const getAllDistricts = catchAsync(async (_req, res) => {
   const { data, message } = await getAllDistrictsService();
