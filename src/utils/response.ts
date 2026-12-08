@@ -13,10 +13,12 @@ export const sendResponse = <T>(res: Response, data: IApiResponse<T>): void => {
   const responseData: IApiResponse<T> = {
     statusCode: data.statusCode,
     success: data.success,
-    message: data.message || null,
-    data: data.data || null || undefined,
-    error: data.error || null || undefined,
-    suggestions: data.suggestions || null || undefined,
+    message: data.message ?? null,
+    ...(data.data !== undefined ? { data: data.data } : {}),
+    ...(data.error !== undefined ? { error: data.error } : {}),
+    ...(data.suggestions !== undefined
+      ? { suggestions: data.suggestions }
+      : {}),
   };
 
   res.status(data.statusCode).json(responseData);

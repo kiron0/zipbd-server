@@ -1,4 +1,13 @@
+const env =
+  process.env.NODE_ENV === "production" ? "production" : "development";
+
+const parsedPort = Number(process.env.PORT);
+const port =
+  Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535
+    ? parsedPort
+    : 8000;
+
 export default {
-  env: process.env.NODE_ENV as "development" | "production",
-  port: process.env.PORT,
-};
+  env,
+  port,
+} as const;

@@ -32,7 +32,7 @@
 
     <meta name="theme-color" content="#3b82f6">
     <meta name="msapplication-TileColor" content="#3b82f6">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ZipBD">
 
@@ -48,6 +48,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
+    <link href="https://fonts.googleapis.com/css2?family=Concert+One&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
@@ -81,8 +82,6 @@
     }
     </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Concert+One&display=swap');
-
     body {
       font-family: "Concert One", sans-serif;
     }
@@ -259,15 +258,15 @@
       <h2 class="text-2xl font-bold mb-4 text-gray-800">📊 Data Information</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="text-center">
-          <div class="text-3xl font-bold text-blue-600 mb-2">64</div>
+          <div class="text-3xl font-bold text-blue-600 mb-2"><%= stats.totalDistricts %></div>
           <div class="text-gray-600">Districts</div>
         </div>
         <div class="text-center">
-          <div class="text-3xl font-bold text-green-600 mb-2">490+</div>
+          <div class="text-3xl font-bold text-green-600 mb-2"><%= stats.totalCities %></div>
           <div class="text-gray-600">Cities</div>
         </div>
         <div class="text-center">
-          <div class="text-3xl font-bold text-purple-600 mb-2">1360+</div>
+          <div class="text-3xl font-bold text-purple-600 mb-2"><%= stats.totalPostOffices %></div>
           <div class="text-gray-600">Postal Codes</div>
         </div>
       </div>

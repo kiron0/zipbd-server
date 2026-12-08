@@ -32,7 +32,7 @@
 
     <meta name="theme-color" content="#3b82f6">
     <meta name="msapplication-TileColor" content="#3b82f6">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ZipBD">
 
@@ -48,6 +48,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
 
+    <link href="https://fonts.googleapis.com/css2?family=Concert+One&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
@@ -81,83 +82,8 @@
     }
     </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Concert+One&display=swap');
-
     body {
       font-family: "Concert One", sans-serif;
-    }
-
-    .code-block {
-      background-color: #1f2937;
-      border-radius: 0.5rem;
-      padding: 1rem;
-      margin: 1rem 0;
-      overflow-x: auto;
-    }
-
-    .endpoint {
-      background-color: #f3f4f6;
-      border-left: 4px solid #3b82f6;
-      padding: 1rem;
-      margin: 1rem 0;
-      border-radius: 0.25rem;
-    }
-
-    .success-badge {
-      background-color: #10b981;
-      color: white;
-      padding: 0.25rem 0.5rem;
-      border-radius: 0.25rem;
-      font-size: 0.75rem;
-      font-weight: bold;
-    }
-
-    .warning-badge {
-      background-color: #f59e0b;
-      color: white;
-      padding: 0.25rem 0.5rem;
-      border-radius: 0.25rem;
-      font-size: 0.75rem;
-      font-weight: bold;
-    }
-
-    .info-badge {
-      background-color: #3b82f6;
-      color: white;
-      padding: 0.25rem 0.5rem;
-      border-radius: 0.25rem;
-      font-size: 0.75rem;
-      font-weight: bold;
-    }
-
-    .endpoint-header {
-      margin-bottom: 0.5rem;
-    }
-
-    .code-block {
-      position: relative;
-    }
-
-    .code-block a {
-      text-decoration: none;
-      cursor: pointer;
-      display: inline;
-    }
-
-    .code-block a:hover {
-      text-decoration: underline;
-    }
-
-    .response-content.collapsed {
-      display: none;
-    }
-
-    .response-content.expanded {
-      display: block;
-    }
-
-    .toggle-response {
-      cursor: pointer;
     }
   </style>
 </head>
@@ -196,19 +122,20 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <div class="bg-blue-50 p-4 rounded-lg">
-          <h3 class="font-bold text-blue-800">64 Districts</h3>
+          <h3 class="font-bold text-blue-800"><%= stats.totalDistricts %> Districts</h3>
           <p class="text-blue-600">All official Bangladesh districts</p>
         </div>
         <div class="bg-green-50 p-4 rounded-lg">
-          <h3 class="font-bold text-green-800">Sorted Data</h3>
+          <h3 class="font-bold text-green-800"><%= stats.totalCities %> Cities</h3>
           <p class="text-green-600">All responses sorted A-Z</p>
         </div>
         <div class="bg-purple-50 p-4 rounded-lg">
-          <h3 class="font-bold text-purple-800">REST API</h3>
-          <p class="text-purple-600">Clean hierarchical structure</p>
+          <h3 class="font-bold text-purple-800"><%= stats.totalPostOffices %> Post Offices</h3>
+          <p class="text-purple-600">Clean hierarchical REST API</p>
         </div>
       </div>
-    </div>
+    </section>
+  </div>
 
     <section id="features" class="bg-white rounded-lg shadow-lg p-6 container mx-auto mb-8">
       <h2 class="text-2xl font-bold mb-4 text-gray-800">✨ Features</h2>
@@ -298,7 +225,7 @@
           <ul class="text-sm text-purple-600 space-y-1">
             <li>Rajshahi, Natore, Naogaon</li>
             <li>Chapainawabganj, Pabna</li>
-            <li>Sirajganj, Bogra, Joypurhat</li>
+            <li>Sirajganj, Bogura, Joypurhat</li>
           </ul>
         </div>
         <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-lg border border-orange-200">
@@ -308,7 +235,7 @@
           </h3>
           <ul class="text-sm text-orange-600 space-y-1">
             <li>Khulna, Bagerhat, Satkhira</li>
-            <li>Jessore, Magura, Jhenaidah</li>
+            <li>Jashore, Magura, Jhenaidah</li>
             <li>Narail, Kushtia, Meherpur</li>
             <li>Chuadanga</li>
           </ul>
@@ -356,7 +283,6 @@
         </div>
       </div>
     </section>
-  </section>
 
   <footer class="bg-gray-800 text-white py-8 px-4 md:px-0 mt-8">
     <div class="container mx-auto">
@@ -372,7 +298,7 @@
           <h3 class="text-lg font-bold mb-4">Quick Links</h3>
           <ul class="text-sm text-gray-300 space-y-2">
             <li><a href="#overview" class="hover:text-white transition-colors">Overview</a></li>
-            <li><a href="#endpoints" class="hover:text-white transition-colors">API Endpoints</a></li>
+            <li><a href="/docs" class="hover:text-white transition-colors">API Docs</a></li>
             <li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
             <li><a href="#districts" class="hover:text-white transition-colors">Available Districts</a></li>
             <li><a href="https://github.com/kiron0/zipbd-server" class="hover:text-white transition-colors">GitHub Repository</a></li>
@@ -420,52 +346,6 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         document.activeElement?.blur();
-      }
-    });
-
-    function toggleResponse(button) {
-      try {
-        const container = button.closest('.response-container');
-        if (!container) {
-          console.error('Response container not found');
-          return;
-        }
-
-        const content = container.querySelector('.response-content');
-        if (!content) {
-          console.error('Response content not found');
-          return;
-        }
-
-        const icon = button.querySelector('.toggle-icon');
-        if (!icon) {
-          console.error('Toggle icon not found');
-          return;
-        }
-
-        const isCollapsed = content.classList.contains('collapsed');
-
-        if (isCollapsed) {
-          content.classList.remove('collapsed');
-          content.classList.add('expanded');
-          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>';
-          button.title = 'Hide response';
-        } else {
-          content.classList.remove('expanded');
-          content.classList.add('collapsed');
-          icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>';
-          button.title = 'Show response';
-        }
-      } catch (error) {
-        console.error('Error in toggleResponse:', error);
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-      const firstResponse = document.querySelector('.response-content');
-      if (firstResponse) {
-        firstResponse.classList.add('collapsed');
-        firstResponse.classList.remove('expanded');
       }
     });
   </script>

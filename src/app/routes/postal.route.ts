@@ -12,9 +12,19 @@ const router = Router();
 
 router.use(rateLimiter());
 
-router.use((req, res, next) => {
+router.use((_req, res, next) => {
+  const startTime = process.hrtime.bigint();
   res.setHeader("X-API-Version", "1.0");
-  res.setHeader("X-Response-Time", Date.now());
+
+  const originalWriteHead = res.writeHead.bind(res);
+  res.writeHead = ((...args: Parameters<typeof res.writeHead>) => {
+    if (!res.headersSent) {
+      const elapsedMs = Number(process.hrtime.bigint() - startTime) / 1e6;
+      res.setHeader("X-Response-Time", `${elapsedMs.toFixed(2)}ms`);
+    }
+    return originalWriteHead(...args);
+  }) as typeof res.writeHead;
+
   next();
 });
 

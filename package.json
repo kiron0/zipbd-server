@@ -12,7 +12,7 @@
     "deploy": "rm -rf dist && tsc && vercel --prod"
   },
   "author": "Toufiq Hasan Kiron (github.com/kiron0)",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/ejs": "^3.1.5",
