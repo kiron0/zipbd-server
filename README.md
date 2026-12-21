@@ -50,17 +50,26 @@ No API key, token, or registration required.
 
 ## Endpoints
 
+All API endpoints below are relative to the base URL `https://api.zip.kiron.dev/api/v1`:
+
 | Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/districts` | List all 64 districts |
+| `GET` | `/districts/:district/cities` | List cities/thanas in a district |
+| `GET` | `/districts/:district/cities/:city/post-offices` | List post offices and 4-digit postal codes in a city |
+| `GET` | `/all` | Complete hierarchical dataset with `metadata` counts |
+
+Lookups are case-insensitive and whitespace-trimmed.
+
+### Docs & Overview
+
+Served at the root origin (`https://api.zip.kiron.dev`):
+
+| Method | Route | Description |
 | --- | --- | --- |
 | `GET` | `/` | API overview JSON with endpoints, coverage, author, and credits |
 | `GET` | `/docs` | Interactive Swagger UI documentation |
 | `GET` | `/docs.json` | Raw OpenAPI 3.0 specification |
-| `GET` | `/api/v1/districts` | List all 64 districts |
-| `GET` | `/api/v1/districts/:district/cities` | List cities/thanas in a district |
-| `GET` | `/api/v1/districts/:district/cities/:city/post-offices` | List post offices and 4-digit postal codes in a city |
-| `GET` | `/api/v1/all` | Complete hierarchical dataset with `metadata` counts |
-
-Lookups are case-insensitive and whitespace-trimmed.
 
 ## Quick Start
 
@@ -117,11 +126,12 @@ print(res.json()["data"])
   "description": "Free public REST API for Bangladesh postal codes covering all 64 districts, cities/thanas, and verified post offices.",
   "docs": "/docs",
   "openapi": "/docs.json",
+  "baseUrl": "/api/v1",
   "endpoints": {
-    "districts": "/api/v1/districts",
-    "citiesByDistrict": "/api/v1/districts/:district/cities",
-    "postOfficesByCity": "/api/v1/districts/:district/cities/:city/post-offices",
-    "all": "/api/v1/all"
+    "districts": "/districts",
+    "citiesByDistrict": "/districts/:district/cities",
+    "postOfficesByCity": "/districts/:district/cities/:city/post-offices",
+    "all": "/all"
   },
   "coverage": {
     "totalDistricts": 64,

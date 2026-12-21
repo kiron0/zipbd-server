@@ -39,12 +39,12 @@ app.get("/", (_req: Request, res: Response) => {
       "Free public REST API for Bangladesh postal codes covering all 64 districts, cities/thanas, and verified post offices.",
     docs: "/docs",
     openapi: "/docs.json",
+    baseUrl: "/api/v1",
     endpoints: {
-      districts: "/api/v1/districts",
-      citiesByDistrict: "/api/v1/districts/:district/cities",
-      postOfficesByCity:
-        "/api/v1/districts/:district/cities/:city/post-offices",
-      all: "/api/v1/all",
+      districts: "/districts",
+      citiesByDistrict: "/districts/:district/cities",
+      postOfficesByCity: "/districts/:district/cities/:city/post-offices",
+      all: "/all",
     },
     coverage: getDatasetMetadata(),
     rateLimit: "60 requests per minute in production",

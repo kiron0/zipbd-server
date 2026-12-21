@@ -150,6 +150,13 @@ describe("Root route & API docs", () => {
     expect(body.name).toBe("ZipBD API");
     expect(body.docs).toBe("/docs");
     expect(body.openapi).toBe("/docs.json");
+    expect(body.baseUrl).toBe("/api/v1");
+    expect(body.endpoints).toEqual({
+      districts: "/districts",
+      citiesByDistrict: "/districts/:district/cities",
+      postOfficesByCity: "/districts/:district/cities/:city/post-offices",
+      all: "/all",
+    });
     expect(body.author).toEqual({
       name: "Toufiq Hasan Kiron",
       website: "https://kiron.dev",
@@ -166,8 +173,9 @@ describe("Root route & API docs", () => {
     };
     expect(spec.info?.title).toBe("ZipBD API");
     expect(spec.info?.description).toContain("1,369");
-    expect(Object.keys(spec.paths ?? {})).toContain("/api/v1/districts");
-    expect(Object.keys(spec.paths ?? {})).not.toContain("/api/v1/download");
+    expect(Object.keys(spec.paths ?? {})).toContain("/districts");
+    expect(Object.keys(spec.paths ?? {})).not.toContain("/api/v1/districts");
+    expect(Object.keys(spec.paths ?? {})).not.toContain("/download");
 
     let docsHtml = "";
     let docsJson: unknown = null;
