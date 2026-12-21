@@ -1,21 +1,52 @@
-# ZipBD API — Bangladesh Postal Code REST API
+<div align="center">
+  <img src="https://cdn.jsdelivr.net/gh/kiron0/zipbd@main/public/icon.png" alt="ZipBD" width="76" height="76" />
 
-Free, open-source public REST API providing verified four-digit postal codes for all **64 districts**, **491 cities/thanas**, and **1,369 post offices** in Bangladesh.
+  <h1>ZipBD API</h1>
 
-- **API Info (JSON):** `https://zipbd-api.vercel.app/`
-- **Interactive Docs (Swagger UI):** `https://zipbd-api.vercel.app/docs`
-- **OpenAPI 3.0 Spec:** `https://zipbd-api.vercel.app/docs.json`
-- **Base URL:** `https://zipbd-api.vercel.app/api/v1`
+  <p>
+    Free, open-source REST API for Bangladesh postal codes.<br />
+    All 64 districts, 491 cities/thanas, and 1,369 verified post offices — zero auth required.
+  </p>
 
-No API key or registration required.
+  <p>
+    <a href="https://api.zip.kiron.dev/docs"><strong>Interactive Docs</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://api.zip.kiron.dev/docs.json">OpenAPI Spec</a>
+    &nbsp;·&nbsp;
+    <a href="https://api.zip.kiron.dev/">API Info</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/kiron0/zipbd">Web App</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/kiron0/zipbd-api/issues">Report Issue</a>
+  </p>
+
+  <p>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f6b4a?style=flat-square" alt="MIT License" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Express-5-1f1b16?style=flat-square&logo=express&logoColor=white" alt="Express 5" />
+    <img src="https://img.shields.io/badge/districts-64-0f6b4a?style=flat-square" alt="64 Districts" />
+    <img src="https://img.shields.io/badge/post%20offices-1%2C369-0f6b4a?style=flat-square" alt="1,369 Post Offices" />
+    <img src="https://img.shields.io/badge/rate%20limit-60%2Fmin-5e554a?style=flat-square" alt="60 req/min" />
+  </p>
+</div>
+
+---
+
+## Base URL
+
+```text
+https://api.zip.kiron.dev/api/v1
+```
+
+No API key, token, or registration required.
 
 ## Highlights
 
-- **Complete Coverage** — All 64 districts across all 8 divisions, sorted A–Z at every level
-- **Fast Lookups** — Pre-sorted, `Map`-indexed in-memory dataset for $O(1)$ district and city queries
-- **Smart Suggestions** — Fuzzy Levenshtein `suggestions` returned on `404` when a name is misspelled
-- **Production Hardened** — Rate limiting (`60 req/min` in production), security headers, strict parameter validation, and `Cache-Control` caching
-- **Interactive Docs** — Clean Swagger UI at `/docs` synced with automatic light and dark modes (zero template bloat)
+- **Complete Coverage** — 64 districts across all 8 divisions, sorted A–Z at every level
+- **Fast Indexed Lookups** — Pre-sorted, `Map`-indexed in-memory dataset for $O(1)$ queries
+- **Fuzzy Suggestions** — Returns Levenshtein `suggestions` on `404` when a district or city is misspelled
+- **Production Hardened** — Rate limiting (`60 req/min`), security headers, strict parameter validation, and `Cache-Control`
+- **Interactive Docs** — Clean Swagger UI at `/docs` with automatic light/dark mode and raw spec at `/docs.json`
 
 ## Endpoints
 
@@ -26,8 +57,10 @@ No API key or registration required.
 | `GET` | `/docs.json` | Raw OpenAPI 3.0 specification |
 | `GET` | `/api/v1/districts` | List all 64 districts |
 | `GET` | `/api/v1/districts/:district/cities` | List cities/thanas in a district |
-| `GET` | `/api/v1/districts/:district/cities/:city/post-offices` | List post offices and postal codes in a city |
+| `GET` | `/api/v1/districts/:district/cities/:city/post-offices` | List post offices and 4-digit postal codes in a city |
 | `GET` | `/api/v1/all` | Complete hierarchical dataset with `metadata` counts |
+
+Lookups are case-insensitive and whitespace-trimmed.
 
 ## Quick Start
 
@@ -35,46 +68,47 @@ No API key or registration required.
 
 ```bash
 # API overview & credits
-curl https://zipbd-api.vercel.app/
+curl https://api.zip.kiron.dev/
 
 # List all districts
-curl https://zipbd-api.vercel.app/api/v1/districts
+curl https://api.zip.kiron.dev/api/v1/districts
 
 # List cities in Dhaka
-curl https://zipbd-api.vercel.app/api/v1/districts/dhaka/cities
+curl https://api.zip.kiron.dev/api/v1/districts/dhaka/cities
 
 # List post offices in Gulshan, Dhaka
-curl https://zipbd-api.vercel.app/api/v1/districts/dhaka/cities/gulshan/post-offices
+curl https://api.zip.kiron.dev/api/v1/districts/dhaka/cities/gulshan/post-offices
 
-# Fetch full dataset with metadata
-curl https://zipbd-api.vercel.app/api/v1/all
+# Fetch complete dataset with metadata
+curl https://api.zip.kiron.dev/api/v1/all
 ```
 
-### JavaScript / TypeScript (`fetch`)
+### JavaScript / TypeScript
 
 ```ts
 const res = await fetch(
-  "https://zipbd-api.vercel.app/api/v1/districts/dhaka/cities/gulshan/post-offices",
+  "https://api.zip.kiron.dev/api/v1/districts/dhaka/cities/gulshan/post-offices",
 );
 const { data } = await res.json();
 console.log(data);
 ```
 
-### Python (`requests`)
+### Python
 
 ```python
 import requests
 
 res = requests.get(
-    "https://zipbd-api.vercel.app/api/v1/districts/dhaka/cities/gulshan/post-offices",
+    "https://api.zip.kiron.dev/api/v1/districts/dhaka/cities/gulshan/post-offices",
     timeout=10,
 )
 print(res.json()["data"])
 ```
 
-## Response Format
+## Response Examples
 
-### Root Overview (`GET /`)
+<details>
+<summary><strong>Root overview — <code>GET /</code></strong></summary>
 
 ```json
 {
@@ -109,7 +143,10 @@ print(res.json()["data"])
 }
 ```
 
-### Success (`200 OK`)
+</details>
+
+<details>
+<summary><strong>Success — <code>200 OK</code></strong></summary>
 
 ```json
 {
@@ -131,7 +168,10 @@ print(res.json()["data"])
 }
 ```
 
-### Not Found with Fuzzy Suggestions (`404 Not Found`)
+</details>
+
+<details>
+<summary><strong>Not found with suggestions — <code>404 Not Found</code></strong></summary>
 
 ```json
 {
@@ -142,44 +182,40 @@ print(res.json()["data"])
 }
 ```
 
-### Rate Limits & Errors
+</details>
 
-- **`400 Bad Request`** — Missing or invalid route parameters
-- **`404 Not Found`** — Unknown district or city (with optional `suggestions` array)
-- **`429 Too Many Requests`** — Exceeded `60 requests/minute` per IP in production (standard `RateLimit-*` headers returned)
+### Status Codes
+
+| Status | Meaning |
+| --- | --- |
+| `200` | Request succeeded |
+| `400` | Missing or invalid route parameter |
+| `404` | Unknown district or city (may include `suggestions`) |
+| `429` | Rate limit exceeded (`60 req/min` per IP in production) |
 
 ## Dataset Coverage
 
 | Metric | Count |
 | --- | --- |
+| Divisions | 8 |
 | Districts | 64 |
 | Cities / Thanas | 491 |
 | Post Offices | 1,369 |
 
-Lookups are case-insensitive and whitespace-trimmed.
-
 ## Self-Hosting
 
-### Prerequisites
-
-- [Bun](https://bun.sh/) (recommended) or Node.js 20+
-
-### Local Setup
-
 ```bash
+git clone https://github.com/kiron0/zipbd-api.git
+cd zipbd-api
 bun install
 cp .env.example .env
 bun run dev
 ```
 
-Open `http://localhost:8000` for the JSON overview or `http://localhost:8000/docs` for Swagger UI.
-
-### Environment Variables
-
 | Variable | Default | Description |
 | --- | --- | --- |
 | `NODE_ENV` | `development` | `development` or `production` (enables rate limiting) |
-| `PORT` | `8000` | HTTP port for local server (ignored on Vercel serverless) |
+| `PORT` | `8000` | HTTP port for local server (ignored on Vercel) |
 
 ### Scripts
 
@@ -189,27 +225,12 @@ Open `http://localhost:8000` for the JSON overview or `http://localhost:8000/doc
 | `bun run lint` | Type-check with `tsc --noEmit` |
 | `bun run build` | Clean and compile TypeScript to `dist/` |
 | `bun run test` | Run Vitest suite |
-| `bun run format` | Format source files with Prettier |
-| `bun run start` | Run compiled server (`./dist/index.js`) |
+| `bun run format` | Format code with Prettier |
+| `bun run start` | Run compiled production build |
 
 ## Contributing
 
-Contributions — especially verified Bangladesh Post Office additions or corrections — are welcome!
-
-Postal records live in `src/utils/postal-code.ts`:
-
-```ts
-type PostOfficeInfo = { postOffice: string; postalCode: string };
-type CityInfo = { city: string; postOffices: PostOfficeInfo[] };
-type DistrictInfo = { district: string; cities: CityInfo[] };
-```
-
-Before opening a pull request:
-
-1. Verify every postal code against official Bangladesh Post Office (`bdpost.gov.bd`) records
-2. Keep districts, cities, and post offices sorted A–Z with no duplicates and 4-digit codes
-3. Update `src/docs/swagger.ts` if you change any endpoint or response shape
-4. Run `bun run format && bun run lint && bun run build && bun run test`
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for repository structure, postal code guidelines, testing, and pull request requirements.
 
 ## Author & Credits
 
