@@ -2,7 +2,6 @@ import httpStatus from "http-status";
 import { AppError } from "../../../middleware/errorHandler";
 import { catchAsync, sendResponse } from "../../../utils";
 import {
-  downloadDataService,
   getAllDataService,
   getAllDistrictsService,
   getCitiesByDistrictService,
@@ -12,20 +11,6 @@ import {
 function getSingleParam(value: unknown, fieldName: string): string {
   if (typeof value !== "string" || !value.trim()) {
     throw new AppError(httpStatus.BAD_REQUEST, `${fieldName} is required`);
-  }
-  return value;
-}
-
-function getOptionalQueryString(
-  value: unknown,
-  fieldName: string,
-): string | undefined {
-  if (value === undefined) return undefined;
-  if (typeof value !== "string") {
-    throw new AppError(
-      httpStatus.BAD_REQUEST,
-      `Invalid query parameter "${fieldName}"`,
-    );
   }
   return value;
 }
@@ -97,22 +82,4 @@ export const getAllData = catchAsync(async (_req, res) => {
     },
     message,
   });
-});
-
-export const downloadData = catchAsync(async (req, res) => {
-  const format = getOptionalQueryString(req.query.format, "format") ?? "json";
-  const district = getOptionalQueryString(req.query.district, "district");
-  const city = getOptionalQueryString(req.query.city, "city");
-
-  const { data, contentType, filename } = await downloadDataService(
-    format,
-    district,
-    city,
-  );
-
-  res.setHeader("Content-Type", contentType);
-  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  res.setHeader("Cache-Control", "no-store");
-
-  res.status(httpStatus.OK).send(data);
 });

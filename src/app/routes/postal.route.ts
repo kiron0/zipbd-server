@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { rateLimiter } from "../../utils/rate-limiter";
 import {
-  downloadData,
   getAllData,
   getAllDistricts,
   getCitiesByDistrict,
@@ -34,8 +33,6 @@ router.get(
   "/districts/:district/cities/:city/post-offices",
   getPostOfficesByDistrict,
 );
-
-router.get("/download", downloadData);
 
 router.get("/all", getAllData);
 

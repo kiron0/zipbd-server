@@ -1,16 +1,13 @@
-import ejs from "ejs";
-import path from "path";
-import { fileURLToPath } from "url";
 import { describe, expect, it } from "vitest";
+import { app } from "../src/app";
 import {
-  downloadDataService,
   getAllDataService,
   getAllDistrictsService,
   getCitiesByDistrictService,
   getDatasetMetadata,
   getPostOfficesByDistrictService,
 } from "../src/app/modules/services/postal.service";
-import { AppError } from "../src/middleware/errorHandler";
+import { mountSwagger, swaggerSpec } from "../src/docs/swagger";
 import { getSuggestions, postalData } from "../src/utils";
 
 describe("Postal dataset integrity", () => {
@@ -116,59 +113,101 @@ describe("Postal services", () => {
   });
 });
 
-describe("Data export & security", () => {
-  it("escapes XML special characters and sanitizes filenames", async () => {
-    const xml = await downloadDataService("xml", "CoxsBazar");
-    expect(typeof xml.data).toBe("string");
-    expect(xml.data as string).toContain("Cox&apos;s Bazar Sadar");
-    expect(xml.filename).toMatch(
-      /^postal-codes-coxsbazar-\d{4}-\d{2}-\d{2}\.xml$/,
-    );
-  });
+describe("Root route & API docs", () => {
+  it("returns welcome JSON with author and credits on GET /", () => {
+    const router = (
+      app as unknown as {
+        router?: {
+          stack?: Array<{
+            route?: {
+              path?: string;
+              stack?: Array<{ handle: (req: unknown, res: unknown) => void }>;
+            };
+          }>;
+        };
+      }
+    ).router;
+    const rootLayer = router?.stack?.find((l) => l.route?.path === "/");
+    expect(rootLayer).toBeDefined();
 
-  it("exports CSV, TXT, and JSON cleanly", async () => {
-    const csv = await downloadDataService("csv", "dhaka", "gulshan");
-    expect(typeof csv.data).toBe("string");
-    expect(csv.data as string).toContain(
-      '"Dhaka","Gulshan","Banani TSO","1213"',
-    );
-
-    const txt = await downloadDataService("txt", "dhaka", "gulshan");
-    expect(typeof txt.data).toBe("string");
-    expect(txt.data as string).toContain("Dhaka\tGulshan\tBanani TSO\t1213");
-
-    const json = await downloadDataService("json", "dhaka", "gulshan");
-    expect(typeof json.data).toBe("object");
-  });
-
-  it("rejects unsupported formats and city-without-district with 400", async () => {
-    await expect(downloadDataService("exe")).rejects.toBeInstanceOf(AppError);
-    await expect(
-      downloadDataService("json", undefined, "gulshan"),
-    ).rejects.toBeInstanceOf(AppError);
-  });
-});
-
-describe("EJS views", () => {
-  it("renders index.ejs and download.ejs with live metadata", async () => {
-    const stats = getDatasetMetadata();
-    const viewsDir = path.join(
-      path.dirname(fileURLToPath(import.meta.url)),
-      "../views",
+    let statusCode = 0;
+    let body: Record<string, unknown> = {};
+    rootLayer?.route?.stack?.[0]?.handle(
+      {},
+      {
+        setHeader: () => {},
+        status(code: number) {
+          statusCode = code;
+          return this;
+        },
+        json(payload: Record<string, unknown>) {
+          body = payload;
+        },
+      },
     );
 
-    const indexHtml = await ejs.renderFile(path.join(viewsDir, "index.ejs"), {
-      stats,
-      enableAnalytics: false,
+    expect(statusCode).toBe(200);
+    expect(body.name).toBe("ZipBD API");
+    expect(body.docs).toBe("/docs");
+    expect(body.openapi).toBe("/docs.json");
+    expect(body.author).toEqual({
+      name: "Toufiq Hasan Kiron",
+      website: "https://kiron.dev",
+      github: "https://github.com/kiron0",
     });
-    expect(indexHtml).toContain("ZipBD");
-    expect(indexHtml).toContain("1,369");
+    expect(Array.isArray(body.credits)).toBe(true);
+    expect(body.endpoints).not.toHaveProperty("download");
+  });
 
-    const downloadHtml = await ejs.renderFile(
-      path.join(viewsDir, "download.ejs"),
-      { stats, enableAnalytics: false },
-    );
-    expect(downloadHtml).toContain("Download postal code datasets");
-    expect(downloadHtml).toContain("1,369");
+  it("serves Swagger UI HTML and OpenAPI spec without download route", () => {
+    const spec = swaggerSpec as {
+      info?: { title?: string; description?: string };
+      paths?: Record<string, unknown>;
+    };
+    expect(spec.info?.title).toBe("ZipBD API");
+    expect(spec.info?.description).toContain("1,369");
+    expect(Object.keys(spec.paths ?? {})).toContain("/api/v1/districts");
+    expect(Object.keys(spec.paths ?? {})).not.toContain("/api/v1/download");
+
+    let docsHtml = "";
+    let docsJson: unknown = null;
+    const fakeApp = {
+      get(
+        route: string,
+        handler: (
+          req: unknown,
+          res: {
+            setHeader: () => void;
+            type: () => { send: (body: string) => void };
+            send: (body: unknown) => void;
+          },
+        ) => void,
+      ) {
+        handler(
+          {},
+          {
+            setHeader: () => {},
+            type: () => ({
+              send: (body: string) => {
+                if (route === "/docs") docsHtml = body;
+              },
+            }),
+            send: (body: unknown) => {
+              if (route === "/docs.json") docsJson = body;
+            },
+          },
+        );
+      },
+    };
+
+    mountSwagger(fakeApp as unknown as Parameters<typeof mountSwagger>[0]);
+    expect(docsHtml).toContain("ZipBD");
+    expect(docsHtml).toContain("swagger-ui");
+    expect(docsHtml).not.toContain("zipbd-bar");
+    expect(docsHtml).not.toContain("/icon.png");
+    expect(docsHtml).not.toContain("/favicon.ico");
+    expect(docsHtml).not.toContain("/og.png");
+    expect(docsHtml).not.toContain("/download");
+    expect(docsJson).toBe(swaggerSpec);
   });
 });
