@@ -19,6 +19,7 @@ const swaggerDefinition = {
 
 No authentication required. Rate limited to 60 requests/minute in production.`,
   },
+  servers: [{ url: "/api/v1", description: "API v1" }],
   tags: [{ name: "Postal", description: "Districts, cities and post offices" }],
   components: {
     schemas: {
@@ -179,7 +180,7 @@ No authentication required. Rate limited to 60 requests/minute in production.`,
     },
   },
   paths: {
-    "/api/v1/districts": {
+    "/districts": {
       get: {
         tags: ["Postal"],
         summary: "List all districts",
@@ -203,7 +204,7 @@ No authentication required. Rate limited to 60 requests/minute in production.`,
         },
       },
     },
-    "/api/v1/districts/{district}/cities": {
+    "/districts/{district}/cities": {
       get: {
         tags: ["Postal"],
         summary: "List cities in a district",
@@ -243,7 +244,7 @@ No authentication required. Rate limited to 60 requests/minute in production.`,
         },
       },
     },
-    "/api/v1/districts/{district}/cities/{city}/post-offices": {
+    "/districts/{district}/cities/{city}/post-offices": {
       get: {
         tags: ["Postal"],
         summary: "List post offices in a city within a district",
@@ -289,7 +290,7 @@ No authentication required. Rate limited to 60 requests/minute in production.`,
         },
       },
     },
-    "/api/v1/all": {
+    "/all": {
       get: {
         tags: ["Postal"],
         summary: "Get all postal data with metadata",
