@@ -337,16 +337,7 @@ export function mountSwagger(app: Application): void {
     <meta property="og:type" content="website" />
     <meta property="og:title" content="ZipBD — Bangladesh Postal Code API Docs" />
     <meta property="og:description" content="Free public REST API for Bangladesh postal codes covering ${metadata.totalDistricts} districts, ${metadata.totalCities} cities, and ${metadata.totalPostOffices.toLocaleString("en-US")} verified post offices." />
-    <meta property="og:image" content="https://zipbd-api.vercel.app/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://zipbd-api.vercel.app/og.png" />
     <meta name="theme-color" content="#0f6b4a" />
-    <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=3" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -406,99 +397,6 @@ export function mountSwagger(app: Application): void {
         font-size: 15px;
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
-      }
-
-      .zipbd-bar {
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        background: color-mix(in srgb, var(--bg) 92%, transparent);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--border);
-      }
-
-      .zipbd-bar-inner {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 0 24px;
-        height: 56px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-      }
-
-      .zipbd-brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        flex-shrink: 0;
-        white-space: nowrap;
-        color: var(--text);
-        text-decoration: none;
-        font-size: 16px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-      }
-
-      .zipbd-brand-icon {
-        width: 24px;
-        height: 24px;
-        display: block;
-        flex-shrink: 0;
-      }
-
-      .zipbd-nav {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        flex-shrink: 0;
-      }
-
-      .zipbd-nav a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 32px;
-        padding: 0 12px;
-        border-radius: 6px;
-        white-space: nowrap;
-        flex-shrink: 0;
-        color: var(--text-secondary);
-        text-decoration: none;
-        font-size: 14px;
-        font-weight: 400;
-        transition: color 150ms var(--ease), background-color 150ms var(--ease),
-          transform 150ms var(--ease);
-      }
-
-      .zipbd-nav a:hover {
-        color: var(--text);
-        background: var(--raised);
-      }
-
-      .zipbd-nav a:active {
-        transform: scale(0.98);
-      }
-
-      .zipbd-nav a:focus-visible,
-      .zipbd-brand:focus-visible {
-        outline: 2px solid var(--postal);
-        outline-offset: 2px;
-      }
-
-      .zipbd-nav a.zipbd-nav-cta {
-        background: var(--postal);
-        color: var(--postal-fg);
-        font-size: 13px;
-        font-weight: 500;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      }
-
-      .zipbd-nav a.zipbd-nav-cta:hover {
-        background: var(--postal);
-        color: var(--postal-fg);
-        opacity: 0.92;
       }
 
       /* Hide Swagger standalone topbar & models panel */
@@ -878,25 +776,6 @@ export function mountSwagger(app: Application): void {
 
       /* Mobile responsiveness */
       @media (max-width: 640px) {
-        .zipbd-bar-inner {
-          padding: 0 16px;
-          gap: 10px;
-        }
-        .zipbd-brand {
-          gap: 8px;
-          font-size: 15px;
-        }
-        .zipbd-nav {
-          gap: 2px;
-        }
-        .zipbd-nav a {
-          padding: 0 9px;
-          font-size: 13px;
-        }
-        .zipbd-nav a.zipbd-nav-cta {
-          padding: 0 10px;
-          font-size: 12px;
-        }
         .swagger-ui .wrapper {
           padding: 0 16px;
         }
@@ -954,32 +833,9 @@ export function mountSwagger(app: Application): void {
           padding: 12px;
         }
       }
-
-      @media (max-width: 420px) {
-        .hide-xs {
-          display: none;
-        }
-        .zipbd-nav a {
-          padding: 0 8px;
-          font-size: 12px;
-        }
-      }
     </style>
   </head>
   <body>
-    <header class="zipbd-bar">
-      <div class="zipbd-bar-inner">
-        <a href="/" class="zipbd-brand">
-          <img src="/icon.png?v=3" alt="ZipBD" width="24" height="24" class="zipbd-brand-icon" />
-          <span>ZipBD</span>
-        </a>
-        <nav class="zipbd-nav" aria-label="Documentation navigation">
-          <a href="/">Home</a>
-          <a href="https://github.com/kiron0/zipbd-api" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="/docs.json" class="zipbd-nav-cta"><span class="hide-xs">OpenAPI&nbsp;</span>JSON</a>
-        </nav>
-      </div>
-    </header>
     <div id="swagger-ui"></div>
     <script src="${JS_BUNDLE_URL}"></script>
     <script src="${JS_STANDALONE_URL}"></script>

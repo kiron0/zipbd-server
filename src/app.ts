@@ -2,10 +2,8 @@ import cors from "cors";
 import "dotenv/config";
 import express, { Application, Request, Response } from "express";
 import httpStatus from "http-status";
-import path from "path";
 import { getDatasetMetadata } from "./app/modules/services/postal.service";
 import { postalRoutes } from "./app/routes/postal.route";
-import config from "./config";
 import { mountSwagger } from "./docs/swagger";
 import { errorHandler } from "./middleware/errorHandler";
 import { sendResponse } from "./utils";
@@ -29,12 +27,6 @@ app.use((_req, res, next) => {
 app.use(cors());
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
-
-app.use(
-  express.static(path.join(__dirname, "../public"), {
-    maxAge: config.env === "production" ? "7d" : 0,
-  }),
-);
 
 app.use("/api/v1", postalRoutes);
 

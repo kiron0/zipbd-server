@@ -202,7 +202,11 @@ describe("Root route & API docs", () => {
 
     mountSwagger(fakeApp as unknown as Parameters<typeof mountSwagger>[0]);
     expect(docsHtml).toContain("ZipBD");
-    expect(docsHtml).toContain("OpenAPI");
+    expect(docsHtml).toContain("swagger-ui");
+    expect(docsHtml).not.toContain("zipbd-bar");
+    expect(docsHtml).not.toContain("/icon.png");
+    expect(docsHtml).not.toContain("/favicon.ico");
+    expect(docsHtml).not.toContain("/og.png");
     expect(docsHtml).not.toContain("/download");
     expect(docsJson).toBe(swaggerSpec);
   });
