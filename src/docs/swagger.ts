@@ -15,13 +15,11 @@ const swaggerDefinition = {
   info: {
     title: "ZipBD API",
     version: "1.0.0",
-    description:
-      "Bangladesh postal codes API. Use these endpoints to query districts, cities and post offices.",
+    description: `Free public REST API for Bangladesh postal codes covering **${metadata.totalDistricts} districts**, **${metadata.totalCities} cities/thanas**, and **${metadata.totalPostOffices.toLocaleString("en-US")} verified post offices**.
+
+No authentication required. Rate limited to 60 requests/minute in production.`,
   },
-  tags: [
-    { name: "Postal", description: "Districts, cities and post offices" },
-    { name: "Export", description: "Data download and export" },
-  ],
+  tags: [{ name: "Postal", description: "Districts, cities and post offices" }],
   components: {
     schemas: {
       PostOfficeInfo: {
@@ -142,29 +140,6 @@ const swaggerDefinition = {
             },
           },
         ],
-      },
-      DownloadJsonResponse: {
-        title: "DownloadJsonResponse",
-        description:
-          "JSON payload returned when format=json is used for downloads",
-        type: "object",
-        properties: {
-          total: { type: "integer", example: metadata.totalPostOffices },
-          timestamp: { type: "string", format: "date-time" },
-          data: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                district: { type: "string", example: "Dhaka" },
-                city: { type: "string", example: "Gulshan" },
-                postOffice: { type: "string", example: "Banani TSO" },
-                postalCode: { type: "string", example: "1213" },
-              },
-            },
-          },
-        },
-        required: ["total", "timestamp", "data"],
       },
       ApiResponse: {
         title: "ApiResponse",
@@ -338,75 +313,6 @@ const swaggerDefinition = {
         },
       },
     },
-    "/api/v1/download": {
-      get: {
-        tags: ["Export"],
-        summary: "Download postal data in various formats",
-        parameters: [
-          {
-            name: "format",
-            in: "query",
-            description: "Output format",
-            required: false,
-            schema: {
-              type: "string",
-              enum: ["json", "csv", "xml", "txt"],
-              default: "json",
-            },
-          },
-          {
-            name: "district",
-            in: "query",
-            required: false,
-            schema: { type: "string" },
-          },
-          {
-            name: "city",
-            in: "query",
-            description: "Optional city filter (requires district)",
-            required: false,
-            schema: { type: "string" },
-          },
-        ],
-        responses: {
-          200: {
-            description: "OK",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/DownloadJsonResponse" },
-              },
-              "text/csv": { schema: { type: "string" } },
-              "application/xml": { schema: { type: "string" } },
-              "text/plain": { schema: { type: "string" } },
-            },
-          },
-          400: {
-            description: "Invalid query parameters",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ApiResponse" },
-              },
-            },
-          },
-          404: {
-            description: "District or city not found",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ApiResponse" },
-              },
-            },
-          },
-          429: {
-            description: "Too Many Requests",
-            content: {
-              "application/json": {
-                schema: { $ref: "#/components/schemas/ApiResponse" },
-              },
-            },
-          },
-        },
-      },
-    },
   },
 } as const;
 
@@ -426,7 +332,16 @@ export function mountSwagger(app: Application): void {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZipBD — API Docs</title>
+    <title>ZipBD — Bangladesh Postal Code API Docs</title>
+    <meta name="description" content="Free public REST API for Bangladesh postal codes covering ${metadata.totalDistricts} districts, ${metadata.totalCities} cities, and ${metadata.totalPostOffices.toLocaleString("en-US")} verified post offices." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ZipBD — Bangladesh Postal Code API Docs" />
+    <meta property="og:description" content="Free public REST API for Bangladesh postal codes covering ${metadata.totalDistricts} districts, ${metadata.totalCities} cities, and ${metadata.totalPostOffices.toLocaleString("en-US")} verified post offices." />
+    <meta property="og:image" content="https://zipbd-api.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://zipbd-api.vercel.app/og.png" />
     <meta name="theme-color" content="#0f6b4a" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
@@ -590,7 +505,7 @@ export function mountSwagger(app: Application): void {
       .topbar,
       .swagger-ui section.models,
       .swagger-ui .models,
-      .swagger-ui .info a.link,
+      .swagger-ui .info .link,
       .swagger-ui .info .base-url,
       .swagger-ui .info .url {
         display: none !important;
@@ -930,6 +845,13 @@ export function mountSwagger(app: Application): void {
         color: var(--text-secondary);
       }
 
+      .swagger-ui .markdown a,
+      .swagger-ui .renderedMarkdown a {
+        color: var(--postal);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
       .swagger-ui .markdown code,
       .swagger-ui .renderedMarkdown code {
         background: var(--raised);
@@ -1053,7 +975,7 @@ export function mountSwagger(app: Application): void {
         </a>
         <nav class="zipbd-nav" aria-label="Documentation navigation">
           <a href="/">Home</a>
-          <a href="/download">Download</a>
+          <a href="https://github.com/kiron0/zipbd-api" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="/docs.json" class="zipbd-nav-cta"><span class="hide-xs">OpenAPI&nbsp;</span>JSON</a>
         </nav>
       </div>
